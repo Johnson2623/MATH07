@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>全科 Step by Step＋數學圖解動畫 Prompt 產生器 v8.1</title>
+  <title>全科 Step by Step＋數學圖解動畫 Prompt 產生器 v8.2</title>
   <style>
     :root {
       --bg: #F3F6FB;
@@ -288,6 +288,22 @@
       grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 4px;
       margin-top: 2px;
+    }
+    @media (max-width: 480px) {
+      .subject-row {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 6px;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+      }
+      .subject-row::-webkit-scrollbar { display: none; }
+      .subj-btn {
+        flex: 0 0 auto;
+        min-width: 64px;
+        padding: 7px 10px;
+      }
     }
     .subj-btn {
       appearance: none;
@@ -1270,9 +1286,9 @@
         <a class="demo-link" href="./pineapple_cake_math.html">鳳梨酥教學範例</a>
       </div>
       <div class="steps-strip" aria-label="使用三步驟">
-        <div class="step-pill">① 選圖留白裁切</div>
-        <div class="step-pill">② 選年級與模式</div>
-        <div class="step-pill">③ Canvas 直接看</div>
+        <button type="button" class="step-pill" data-jump="#cropSection" style="border:1px solid rgba(255,255,255,0.28);color:#fff;cursor:pointer;">① 選圖留白裁切</button>
+        <button type="button" class="step-pill" data-jump="#tierSection" style="border:1px solid rgba(255,255,255,0.28);color:#fff;cursor:pointer;">② 選年級與科目</button>
+        <button type="button" class="step-pill" data-jump="#outputSection" style="border:1px solid rgba(255,255,255,0.28);color:#fff;cursor:pointer;">③ 複製直接看</button>
       </div>
     </header>
 
@@ -1549,7 +1565,7 @@
         </p>
       </div>
 
-      <!-- v8.1 Non-Math Visual Scaffold Selector -->
+      <!-- v8.2 Non-Math Visual Scaffold Selector -->
       <div class="nonmath-box" id="nonMathBox" aria-label="非數學科視覺鷹架強度">
         <label class="field-label" style="margin-top:0;color:#065F46;">視覺鷹架強度（非數學科 Step by Step）</label>
         <div class="seg-2" id="nonMathModeRow">
@@ -1702,9 +1718,15 @@
         <span id="promptModeBadge">🎭 劇場・Canvas 預覽</span>
       </div>
 
+      <div class="tip-note" id="cropTargetReminder" style="display:none;margin-top:0;margin-bottom:8px;background:#EFF6FF;border-color:#BFDBFE;color:#1E3A8A;">
+        💡 已載入裁切圖但尚未填「要問哪一題」：若為整頁考卷，建議先填題號，避免 AI 讀錯題。
+      </div>
       <div class="action-row">
         <button type="button" id="copyBtn" class="btn btn-primary">📋 一鍵複製目前指令</button>
         <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">開啟 Gemini ↗</a>
+      </div>
+      <div style="margin-top:6px;display:flex;justify-content:flex-end;">
+        <button type="button" class="link-btn" id="copySummaryBtn">📄 複製本次設定摘要</button>
       </div>
 
       <div class="tip-note" id="outputTipNote">
@@ -3092,6 +3114,43 @@
       challenge: "提示策略：挑戰思考（只亮起最小關鍵線索與對應已知條件，引導學生獨立列式與驗證）。"
     };
 
+    const NON_MATH_RESCUE_PACK = [
+      {
+        id: "nm_table",
+        isNoCode: true,
+        name: "📊 沒畫圖表／表格 → 強制補視覺鷹架",
+        sub: "要求先畫 ```text 示意框或對照表，再問下一步",
+        text: "你這一步沒有附上視覺整理。請先用等寬區塊（```text）或精簡表格畫出本科鷹架（國語：對照表/架構樹/證據句；英文：[S][V](修飾)或時間軸；自然：變因表/因果箭頭；社會：時間軸/快檢表/供需箭頭；其他：三欄表/流程框），再給 1 個引導選項。"
+      },
+      {
+        id: "nm_spoiler",
+        isExec: true,
+        name: "🙈 暴雷給答案 → 退回單步反問",
+        sub: "收回答案，改做迷思診斷與 A/B/C 逐步引導",
+        text: "請收回直接給出的答案與長篇解析。改回一次只問 1 個小步驟＋A/B/C 選項；若我剛才答錯，先指出我可能誤用的舊觀念並反問線索。"
+      },
+      {
+        id: "nm_evidence",
+        isHigh: true,
+        name: "🔍 重新抓證據句／逐項除錯",
+        sub: "回扣題幹與選項 (A)~(E)，不憑印象猜測",
+        text: "請停下來重新逐字核對圖片題幹與選項（含 (A)～(E) 逐項排除與反例／證據句），確認沒有漏看限定詞（如「何者錯誤」、「不包含」），再重問這一步。"
+      },
+      {
+        id: "nm_reverify",
+        isTheater: true,
+        name: "📷 懷疑讀錯字／漏看圖表",
+        sub: "重讀原圖文字、標點、單位與圖例後再引導",
+        text: "請重新逐字檢查我上傳的題目圖片，確認題號、文字、標點、單位與圖表數值是否看錯或漏看；若有修正，請簡短說明後繼續下一步。"
+      },
+      {
+        id: "nm_quiz",
+        name: "🎯 通關後加碼 → 出 1 題類題",
+        sub: "換情境或條件測驗遷移，並附 3 行觀念卡",
+        text: "請先用 3 行整理本題「核心觀念小卡」，接著出 1 題只換情境或條件的同型類題，先不要給答案，等我作答。"
+      }
+    ];
+
     const RESCUE_PACK = [
       {
         id: "nocode",
@@ -3188,7 +3247,7 @@
 
     // Load saved prefs (v7: intentionally default deliveryMode='canvas' & direct UX on legacy upgrades)
     try {
-      const savedV7 = JSON.parse(localStorage.getItem("math_prompt_v7_prefs") || "null");
+      const savedV7 = JSON.parse(localStorage.getItem("math_prompt_v8_prefs") || localStorage.getItem("math_prompt_v7_prefs") || "null");
       const savedLegacy = savedV7 ? null : JSON.parse(
         localStorage.getItem("math_prompt_v6_prefs") ||
         localStorage.getItem("math_prompt_v5_prefs") ||
@@ -3227,7 +3286,7 @@
 
     function savePrefs() {
       try {
-        localStorage.setItem("math_prompt_v7_prefs", JSON.stringify({
+        localStorage.setItem("math_prompt_v8_prefs", JSON.stringify({
           subject: state.subject,
           nonMathMode: state.nonMathMode,
           tier: state.tier,
@@ -3784,7 +3843,12 @@
       lines.push("2. 一次只推進 1 個小步驟：每次只給 1 句簡短提示＋1 個引導問題（附上 A / B / C 小選項讓我選，高中視題型支援 A～E），等我回答後再進到下一步。");
       lines.push("3. 迷思診斷與不暴雷：學生答錯時絕不給正解，先點出可能誤用的舊觀念並反問線索。");
       lines.push("4. 類題遷移與總結：學生答對最終答案後，輸出 3 行「核心觀念小卡」＋ 1 題情境變化類題" + (state.tier === "high" ? "（並附高中 (A)～(E) 逐項排除）" : "") + "。");
-      lines.push("5. " + info.tone + " " + HINT_DESC[state.hint]);
+      const tierGuide = state.tier === "low"
+        ? "低年級請用短句與生活比喻，必要時補注音提示。"
+        : state.tier === "high"
+          ? "高中請嚴謹核對定義域、限制條件與 (A)～(E) 逐項反例／證據。"
+          : "請清楚拆解線索與作答理由。";
+      lines.push("5. " + tierGuide + " " + info.tone + " " + HINT_DESC[state.hint]);
       lines.push("");
       lines.push("請現在直接從 **第 1 步（視覺化拆題＋抓出關鍵條件）** 開始引導我！");
       return lines.join("\n");
@@ -4128,11 +4192,18 @@
       }
 
       promptLenText.textContent = "長度：" + promptOutput.value.length + " 字" + (state.proBoost ? "（已注入 Pro 強效指令）" : "");
+      const remEl = document.getElementById("cropTargetReminder");
+      if (remEl) {
+        const hasImg = Boolean(typeof cropState !== "undefined" && cropState && cropState.img);
+        remEl.style.display = (hasImg && !state.targetPos.trim()) ? "block" : "none";
+      }
+      renderRescueKit();
     }
 
     function renderRescueKit() {
+      const list = state.subject === "math" ? RESCUE_PACK : NON_MATH_RESCUE_PACK;
       rescueGrid.innerHTML = "";
-      RESCUE_PACK.forEach(item => {
+      list.forEach(item => {
         const row = document.createElement("div");
         let extraCls = "";
         if (item.isNoCode) extraCls = " rescue-nocode";
@@ -5131,6 +5202,29 @@
         drawCropOverlay();
       }, 120);
     }, { passive: true });
+
+    document.querySelectorAll(".steps-strip [data-jump]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = document.querySelector(btn.dataset.jump);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+    const copySummaryBtn = document.getElementById("copySummaryBtn");
+    if (copySummaryBtn) {
+      copySummaryBtn.addEventListener("click", () => {
+        const subjName = state.subject === "math" ? "數學" : SUBJECTS[state.subject].name;
+        const selected = getSelectedObjects().map(q => q.label).join("、") || "通用版";
+        const summary = [
+          "版本：v8.2",
+          "學段／年級：" + TIER_INFO[state.tier].name + "（" + state.subgrade + "）",
+          "科目：" + subjName,
+          state.subject === "math" ? ("模式：" + state.mode + "／呈現：" + state.deliveryMode) : ("視覺鷹架：" + state.nonMathMode),
+          "卡關點：" + selected,
+          state.targetPos.trim() ? ("指定題號：" + state.targetPos.trim()) : ""
+        ].filter(Boolean).join(" | ");
+        copyText(summary, "已複製本次設定摘要");
+      });
+    }
 
     // Apply initial theme & render
     body.setAttribute("data-tier", state.tier);
