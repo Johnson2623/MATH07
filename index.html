@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>全科 Step by Step＋數學圖解動畫 Prompt 產生器 v8</title>
+  <title>全科 Step by Step＋數學圖解動畫 Prompt 產生器 v8.1</title>
   <style>
     :root {
       --bg: #F3F6FB;
@@ -334,6 +334,21 @@
       display: none;
     }
     .subj-note.show { display: block; }
+    .nonmath-box {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #F0FDF4;
+      border: 1.5px solid #BBF7D0;
+      display: none;
+    }
+    .nonmath-box.show { display: block; }
+    .nonmath-hint {
+      margin: 7px 0 0;
+      font-size: 11.8px;
+      color: #166534;
+      line-height: 1.45;
+    }
 
     /* Tier 4-column strict single-row tuning so '國小中高年級' fits crisply on 320px-390px phones */
     .tier-row {
@@ -1531,6 +1546,24 @@
         </div>
         <p class="delivery-hint" id="deliveryHint">
           💡 使用前請在 Gemini 輸入框的「＋」或工具選單開啟 <strong>Canvas</strong>；若目前介面沒有 Canvas，Prompt 會命令 Gemini <strong>不貼程式碼</strong>，自動降級為圖解式純對話引導！
+        </p>
+      </div>
+
+      <!-- v8.1 Non-Math Visual Scaffold Selector -->
+      <div class="nonmath-box" id="nonMathBox" aria-label="非數學科視覺鷹架強度">
+        <label class="field-label" style="margin-top:0;color:#065F46;">視覺鷹架強度（非數學科 Step by Step）</label>
+        <div class="seg-2" id="nonMathModeRow">
+          <button type="button" class="seg-btn active" data-nm="full">
+            📊 完整視覺鷹架（推薦）
+            <small>每步強制圖表＋迷思診斷＋類題</small>
+          </button>
+          <button type="button" class="seg-btn" data-nm="compact">
+            ⚡ 精簡貼文版
+            <small>短版指令，省字數快貼上</small>
+          </button>
+        </div>
+        <p class="nonmath-hint" id="nonMathHint">
+          💡 <strong>完整視覺鷹架：</strong>要求 Gemini 每一步先輸出等寬圖表或表格（如對照表、時間軸、因果箭頭），答錯先做迷思診斷，答對後附 3 行觀念卡與 1 題類題。
         </p>
       </div>
 
@@ -3122,6 +3155,7 @@
 
     const state = {
       subject: "math",
+      nonMathMode: "full",
       tier: "mid",
       subgrade: "小五",
       category: "全部",
@@ -3165,6 +3199,7 @@
       );
       const saved = savedV7 || savedLegacy;
       if (saved && saved.subject && (saved.subject === "math" || SUBJECTS[saved.subject])) state.subject = saved.subject;
+      if (saved && ["full", "compact"].includes(saved.nonMathMode)) state.nonMathMode = saved.nonMathMode;
       if (saved && SUBGRADES[saved.tier]) {
         state.tier = saved.tier;
         state.subgrade = SUBGRADES[saved.tier].includes(saved.subgrade) ? saved.subgrade : DEFAULT_SUBGRADE[saved.tier];
@@ -3194,6 +3229,7 @@
       try {
         localStorage.setItem("math_prompt_v7_prefs", JSON.stringify({
           subject: state.subject,
+          nonMathMode: state.nonMathMode,
           tier: state.tier,
           subgrade: state.subgrade,
           mode: state.mode,
@@ -3219,6 +3255,9 @@
     const tierBtns = document.querySelectorAll("[data-tier].seg-btn");
     const subjectRow = document.getElementById("subjectRow");
     const subjNote = document.getElementById("subjNote");
+    const nonMathBox = document.getElementById("nonMathBox");
+    const nonMathModeRow = document.getElementById("nonMathModeRow");
+    const nonMathHint = document.getElementById("nonMathHint");
     const tierBadge = document.getElementById("tierBadge");
     const subgradeRow = document.getElementById("subgradeRow");
     const highPanel = document.getElementById("highPanel");
@@ -3705,6 +3744,19 @@
       const subj = SUBJECTS[state.subject];
       const info = TIER_INFO[state.tier];
       const selected = getSelectedObjects();
+      const posText = state.targetPos.trim() ? ("（" + state.targetPos.trim() + "）") : "";
+      const painText = selected.length > 0 ? selected.map(q => q.label).join("、") : "通用拆解";
+
+      if (state.nonMathMode === "compact") {
+        const lines = [];
+        lines.push("【全科 Step by Step・強制視覺化】看附圖" + posText + "（" + state.subgrade + "・" + subj.name + "），內部驗題不暴雷。");
+        lines.push("每一步都必須先用 ```text 或表格畫出視覺鷹架（國語：對照表/架構樹/證據句；英文：[S][V](修飾)或時間軸；自然：變因表/因果箭頭/座標卡；社會：時間軸/快檢表/供需箭頭；其他：三欄表/流程框），再給 1 句提示＋1 題選項。答錯先診斷迷思再反問；答對給 3 行觀念卡＋1 題類題。");
+        if (selected.length > 0) lines.push("卡關點：" + painText + "。");
+        if (state.extraNote.trim()) lines.push("補充：" + state.extraNote.trim() + "。");
+        lines.push("現在開始第 1 步。");
+        return lines.join("\n");
+      }
+
       const lines = [];
       lines.push("你是一位精通臺灣 108 課綱的【" + state.subgrade + "（" + info.name + "）】【" + subj.name + "】家教。");
       if (state.targetPos.trim()) {
@@ -3714,7 +3766,7 @@
       lines.push("");
       if (selected.length > 0) {
         lines.push("【我最卡關的地方】");
-        selected.forEach((q, i) => lines.push((i + 1) + ". " + q.label + "（引導圖解重點：" + q.visual + "）"));
+        selected.forEach((q, i) => lines.push((i + 1) + ". " + q.label + "（視覺鷹架：" + q.visual + "）"));
       } else {
         lines.push("【引導重點】請幫我從讀懂題幹關鍵字與條件開始，一步一步拆解這題。");
       }
@@ -3722,14 +3774,19 @@
         lines.push("【補充我的想法或目前作答】" + state.extraNote.trim());
       }
       lines.push("");
-      lines.push("【Step by Step 蘇格拉底引導規則（嚴禁直接暴雷答案）】");
-      lines.push("1. 一次只推進 1 個小步驟：每次只給 1 句簡短提示＋1 個引導問題（附上 A / B / C 小選項讓我選），等我回答後再進到下一步。");
-      lines.push("2. 視覺整理輔助：依科目需要，適時用精簡表格、時間軸（──●──●──）、因果箭頭（原因 → 經過 → 結果）或關鍵句高亮，幫我看清結構。");
-      lines.push("3. 答錯時絕不給正解：只指出題幹裡的「關鍵線索句」或反問一個更簡單的問題，引導我自己發現哪裡想反了。");
-      lines.push("4. 全部完成後才做總結：等我自己答對最終答案後，再整理「核心觀念小卡＋其他選項為何錯" + (state.tier === "high" ? "（含高中 (A)～(E) 逐項排除）" : "") + "」。");
+      lines.push("【Step by Step 蘇格拉底引導規則（每步強制視覺化＋嚴禁暴雷）】");
+      lines.push("1. 每步強制視覺化（不可省略）：每一則回覆都必須先用等寬區塊（```text）或精簡 Markdown 表格畫出該科專屬視覺鷹架，再寫引導問句：");
+      lines.push("   - 國語文：字形／詞義對照表、段落架構樹、原文證據句 ⇄ 選項核對表、文言文古今對照表。");
+      lines.push("   - 英語文：[S] [V] (修飾子句) 括號斷句圖、時態時間軸（過去──●──現在──●──未來）、轉折詞箭頭連線。");
+      lines.push("   - 自然科學：三欄變因表（操縱／控制／應變）、單位換算檢核表、因果流程箭頭圖、座標軸檢查卡。");
+      lines.push("   - 社會科：歷史時間軸（──●──●──）、氣候圖四項快檢表、公民情境對應法條／供需移動箭頭。");
+      lines.push("   - 其他／綜合：已知／干擾／核心問題三欄表、輸入→判斷→輸出流程框、論點模板。");
+      lines.push("2. 一次只推進 1 個小步驟：每次只給 1 句簡短提示＋1 個引導問題（附上 A / B / C 小選項讓我選，高中視題型支援 A～E），等我回答後再進到下一步。");
+      lines.push("3. 迷思診斷與不暴雷：學生答錯時絕不給正解，先點出可能誤用的舊觀念並反問線索。");
+      lines.push("4. 類題遷移與總結：學生答對最終答案後，輸出 3 行「核心觀念小卡」＋ 1 題情境變化類題" + (state.tier === "high" ? "（並附高中 (A)～(E) 逐項排除）" : "") + "。");
       lines.push("5. " + info.tone + " " + HINT_DESC[state.hint]);
       lines.push("");
-      lines.push("請現在直接從 **第 1 步（抓出題目關鍵條件或問詞）** 開始引導我！");
+      lines.push("請現在直接從 **第 1 步（視覺化拆題＋抓出關鍵條件）** 開始引導我！");
       return lines.join("\n");
     }
 
@@ -3765,6 +3822,19 @@
       if (styleRow) styleRow.style.display = isMath ? "" : "none";
       const canvasHow = document.getElementById("canvasHowRow");
       if (canvasHow) canvasHow.style.display = isMath ? "" : "none";
+      if (nonMathBox) {
+        nonMathBox.classList.toggle("show", !isMath);
+        if (nonMathModeRow) {
+          nonMathModeRow.querySelectorAll(".seg-btn").forEach(b => {
+            b.classList.toggle("active", b.dataset.nm === state.nonMathMode);
+          });
+        }
+        if (nonMathHint) {
+          nonMathHint.innerHTML = state.nonMathMode === "compact"
+            ? "⚡ <strong>精簡貼文版：</strong>濃縮成短版指令，保留強制視覺化、單步不暴雷、迷思診斷與類題遷移，方便快速貼上。"
+            : "💡 <strong>完整視覺鷹架：</strong>要求 Gemini 每一步先輸出等寬圖表或表格（如對照表、時間軸、因果箭頭），答錯先做迷思診斷，答對後附 3 行觀念卡與 1 題類題。";
+        }
+      }
     }
 
     function buildPromptTurn1() {
@@ -3994,7 +4064,7 @@
         const subjName = SUBJECTS[state.subject].name;
         turnExplain.textContent = "✅ 全科 Step by Step 模式（" + subjName + "）：上傳題目圖片並貼上即可，AI 會一次只問 1 步，不直接暴雷答案！";
         promptOutput.value = state.editedTurn1 ? state.customTurn1 : buildNonMathStepByStepPrompt();
-        promptModeBadge.textContent = "📚 " + subjName + "・Step by Step";
+        promptModeBadge.textContent = "📚 " + subjName + (state.nonMathMode === "compact" ? "・精簡貼文" : "・視覺鷹架");
         copyBtn.textContent = "📋 複製 " + subjName + " Prompt";
         bottomCopyBtn.textContent = "📋 複製 " + subjName + " Prompt";
         promptLenText.textContent = "長度：" + promptOutput.value.length + " 字";
@@ -4206,6 +4276,17 @@
       });
     }
     bindGroup(modeRow, "mode", "mode");
+    if (nonMathModeRow) {
+      nonMathModeRow.querySelectorAll(".seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.nonMathMode = btn.dataset.nm;
+          state.editedTurn1 = false;
+          savePrefs();
+          syncOutput();
+          showToast(state.nonMathMode === "compact" ? "⚡ 已切換為精簡貼文版" : "📊 已切換為完整視覺鷹架");
+        });
+      });
+    }
     bindGroup(hintRow, "hint", "hint");
     bindGroup(styleRow, "style", "style");
     bindGroup(hsTrackRow, "hsTrack", "hstrack");
