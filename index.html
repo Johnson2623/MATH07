@@ -1,0 +1,5065 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>全科 Step by Step＋數學圖解動畫 Prompt 產生器 v8</title>
+  <style>
+    :root {
+      --bg: #F3F6FB;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --accent: #0D9488;
+      --accent-soft: #F0FDFA;
+      --accent-border: #99F6E4;
+      --accent-dark: #0F766E;
+      --gold: #D97706;
+      --gold-soft: #FFFBEB;
+      --gold-border: #FDE68A;
+      --theater-blue: #2563EB;
+      --theater-blue-soft: #EFF6FF;
+      --theater-orange: #EA580C;
+      --theater-yellow: #FEFCE8;
+      --high-rose: #BE185D;
+      --high-soft: #FDF2F8;
+      --high-border: #FBCFE8;
+      --radius: 15px;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    body[data-tier="low"] {
+      --accent: #EA580C;
+      --accent-soft: #FFF7ED;
+      --accent-border: #FED7AA;
+      --accent-dark: #C2410C;
+    }
+    body[data-tier="mid"] {
+      --accent: #0D9488;
+      --accent-soft: #F0FDFA;
+      --accent-border: #99F6E4;
+      --accent-dark: #0F766E;
+    }
+    body[data-tier="junior"] {
+      --accent: #4338CA;
+      --accent-soft: #EEF2FF;
+      --accent-border: #C7D2FE;
+      --accent-dark: #3730A3;
+    }
+    body[data-tier="high"] {
+      --accent: #BE185D;
+      --accent-soft: #FDF2F8;
+      --accent-border: #FBCFE8;
+      --accent-dark: #9D174D;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      scroll-behavior: smooth;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px 12px 104px;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 16px 16px 14px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+      transition: background 0.25s ease;
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: clamp(10px, 2.7vw, 11.2px);
+      font-weight: 800;
+      margin-bottom: 6px;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(18px, 4.7vw, 22px);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+    .hero-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 5px;
+    }
+    .hero p {
+      margin: 0;
+      font-size: 12.8px;
+      opacity: 0.94;
+      flex: 1;
+      min-width: 0;
+    }
+    .manual-link {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .manual-link:hover { background: rgba(255, 255, 255, 0.34); }
+    .hero-links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .demo-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      text-decoration: none;
+      font-size: clamp(11px, 2.85vw, 12.3px);
+      font-weight: 700;
+      padding: 7px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .demo-link:hover { background: rgba(255, 255, 255, 0.3); }
+
+    /* Strict single-row 3-step strip */
+    .steps-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .step-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 6px 2px;
+      text-align: center;
+      font-size: clamp(10px, 2.65vw, 12.2px);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-top: 12px;
+      box-shadow: var(--shadow);
+    }
+    .card-boost {
+      background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 100%);
+      border-color: var(--gold-border);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid var(--accent-border);
+      white-space: nowrap;
+    }
+    .badge-gold { background: var(--gold-soft); color: #B45309; border-color: var(--gold-border); }
+    .badge-blue { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
+    .badge-high { background: var(--high-soft); color: #9D174D; border-color: var(--high-border); }
+
+    /* Pro-on-Free boost */
+    .boost-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .boost-switch-row input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--gold);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .boost-desc { font-size: 12.5px; color: #475569; margin: 6px 0 0; }
+    .boost-pills {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 9px;
+    }
+    .b-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #92400E;
+      background: #FEF3C7;
+      border: 1px solid #FDE68A;
+      border-radius: 8px;
+      padding: 5px 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Strict horizontal button grids (no wrapping on mobile) */
+    .seg-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .seg-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .seg-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .seg-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+    .seg-btn {
+      appearance: none;
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      color: #334155;
+      border-radius: 11px;
+      padding: 8px 2px;
+      min-height: 46px;
+      font-size: clamp(10.5px, 2.85vw, 13px);
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.15s ease;
+    }
+    /* v8 Subject Switcher Row */
+    .subject-row {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .subj-btn {
+      appearance: none;
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      color: #334155;
+      border-radius: 10px;
+      padding: 7px 2px;
+      min-height: 44px;
+      font-size: clamp(10.5px, 2.75vw, 12.6px);
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.15s ease;
+    }
+    .subj-btn small {
+      display: block;
+      font-size: clamp(8.2px, 2vw, 9.8px);
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .subj-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .subj-btn.active small { color: var(--accent); }
+    .subj-note {
+      margin-top: 7px;
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      color: #166534;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      display: none;
+    }
+    .subj-note.show { display: block; }
+
+    /* Tier 4-column strict single-row tuning so '國小中高年級' fits crisply on 320px-390px phones */
+    .tier-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .tier-row .seg-btn {
+      padding: 8px 1px;
+      font-size: clamp(9px, 2.55vw, 13px);
+      letter-spacing: -0.02em;
+    }
+    .tier-row .seg-btn small {
+      font-size: clamp(8.5px, 2.1vw, 10.6px);
+      letter-spacing: 0;
+    }
+    .seg-5 .seg-btn {
+      font-size: clamp(10px, 2.65vw, 12.6px);
+      padding: 8px 1px;
+    }
+    .seg-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+    .seg-btn.theater-btn.active {
+      background: #EFF6FF;
+      border-color: var(--theater-blue);
+      color: #1D4ED8;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.16);
+    }
+    .seg-btn.high-btn.active {
+      background: var(--high-soft);
+      border-color: var(--high-rose);
+      color: #9D174D;
+      box-shadow: 0 2px 8px rgba(190, 24, 93, 0.14);
+    }
+    .seg-btn small {
+      display: block;
+      font-size: clamp(8.8px, 2.15vw, 10.5px);
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .seg-btn.active small { color: var(--accent); }
+    .seg-btn.theater-btn.active small { color: var(--theater-blue); }
+    .seg-btn.high-btn.active small { color: var(--high-rose); }
+
+    /* Dedicated High School Options Panel */
+    .high-panel {
+      display: none;
+      margin-top: 10px;
+      background: linear-gradient(180deg, #FDF2F8 0%, #FFFFFF 100%);
+      border: 1.5px solid var(--high-border);
+      border-radius: 13px;
+      padding: 10px;
+    }
+    .high-panel.show { display: block; }
+    .high-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 12.8px;
+      font-weight: 800;
+      color: #9D174D;
+    }
+    .high-panel-head a {
+      font-size: 11.4px;
+      color: #BE185D;
+      text-decoration: none;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    /* Theater Quick Config Box + Wireframe Mini Preview */
+    .theater-panel {
+      display: none;
+      margin-top: 10px;
+      background: #F8FAFC;
+      border: 1.5px solid #BFDBFE;
+      border-radius: 13px;
+      padding: 10px;
+    }
+    .theater-panel.show { display: block; }
+    .theater-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 12.8px;
+      font-weight: 800;
+      color: #1E3A8A;
+    }
+    .theater-preview {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #CBD5E1;
+      background: #fff;
+      margin-bottom: 9px;
+    }
+    .tp-head {
+      background: #2563EB;
+      color: #fff;
+      padding: 5px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .tp-pill-w { background: #fff; color: #2563EB; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+    .tp-pill-y { background: #FACC15; color: #713F12; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+    .tp-prob {
+      background: #FEFCE8;
+      padding: 5px 8px;
+      font-size: 10px;
+      color: #334155;
+      border-bottom: 1px solid #FEF08A;
+    }
+    .tp-prob b { color: #2563EB; }
+    .tp-legend {
+      padding: 4px 8px;
+      font-size: 9.5px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      color: #475569;
+      background: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .tp-dot { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 3px; }
+    .tp-stage {
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(to right, #EEF2F7 1px, transparent 1px),
+        linear-gradient(to bottom, #EEF2F7 1px, transparent 1px);
+      background-size: 12px 12px;
+      padding: 7px 8px;
+      border-top: 1px solid #F1F5F9;
+      border-bottom: 1px solid #E2E8F0;
+      text-align: center;
+    }
+    .tp-chips { display: flex; justify-content: center; gap: 5px; margin-bottom: 5px; }
+    .tp-chip-b { border: 1px solid #2563EB; color: #1D4ED8; background: #EFF6FF; font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 999px; }
+    .tp-chip-o { border: 1px solid #EA580C; color: #C2410C; background: #FFF7ED; font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 999px; }
+    .tp-hint-card {
+      background: #fff;
+      border: 1px solid #CBD5E1;
+      border-radius: 7px;
+      padding: 4px 6px;
+      font-size: 9.5px;
+      color: #1E293B;
+      margin-top: 4px;
+    }
+    .tp-hint-card span { color: #EA580C; font-weight: 800; }
+    .tp-controls {
+      background: #EFF6FF;
+      padding: 5px 6px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .tp-btn {
+      font-size: 8.8px;
+      font-weight: 800;
+      text-align: center;
+      padding: 3px 1px;
+      border-radius: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .tp-btn-w { background: #fff; color: #334155; border: 1px solid #CBD5E1; }
+    .tp-btn-g { background: #059669; color: #fff; }
+    .tp-btn-y { background: #F59E0B; color: #fff; }
+    .tp-btn-b { background: #2563EB; color: #fff; }
+    .tp-btn-o { background: #EA580C; color: #fff; }
+
+    /* Sub-grade row */
+    .subgrade-row {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      margin-top: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .subgrade-row::-webkit-scrollbar { display: none; }
+    .chip-btn {
+      appearance: none;
+      flex: 1 0 auto;
+      min-width: 56px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      color: #475569;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Search & Recommend */
+    .search-row { display: flex; flex-wrap: nowrap; gap: 8px; margin-bottom: 8px; }
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      height: 40px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 14px;
+      color: var(--text);
+      background: #F8FAFC;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); background: #fff; }
+    .rec-btn {
+      flex-shrink: 0;
+      height: 40px;
+      border: 1.5px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 700;
+      font-size: 12.8px;
+      border-radius: 10px;
+      padding: 0 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Categories */
+    .cat-row {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .cat-row::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      flex: 0 0 auto;
+      background: #F1F5F9;
+      border: 1px solid transparent;
+      color: #475569;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-pill.active { background: var(--accent); color: #fff; }
+
+    /* Selected Tray */
+    .selected-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      min-height: 26px;
+      align-items: center;
+    }
+    .sel-empty { font-size: 12.5px; color: var(--muted); }
+    .sel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      max-width: 100%;
+    }
+    .sel-chip button {
+      border: none;
+      background: transparent;
+      color: var(--accent-dark);
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    /* Question list */
+    .q-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      max-height: 410px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .q-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .q-item:hover { border-color: var(--accent-border); background: #FAFCFF; }
+    .q-item.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .q-check {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: transparent;
+      margin-top: 2px;
+      background: #fff;
+    }
+    .q-item.selected .q-check { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .q-body { min-width: 0; flex: 1; }
+    .q-label { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.38; }
+    .q-meta {
+      margin-top: 4px;
+      font-size: 11.4px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 8px;
+      align-items: center;
+    }
+    .q-cat-tag { background: #F1F5F9; color: #475569; padding: 1px 6px; border-radius: 5px; font-weight: 700; }
+    .q-pro-tag { background: #FEF3C7; color: #B45309; padding: 1px 6px; border-radius: 5px; font-weight: 700; }
+
+    /* Field controls */
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin: 11px 0 6px;
+    }
+    .field-label:first-child { margin-top: 0; }
+    .text-input {
+      width: 100%;
+      height: 40px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 14px;
+      background: #F8FAFC;
+      color: var(--text);
+      outline: none;
+    }
+    .text-input:focus { border-color: var(--accent); background: #fff; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      margin-top: 7px;
+      font-size: 12.8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .toggle-row input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+
+    /* Two-turn tabs */
+    .turn-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .turn-tab {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      color: #475569;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 12.3px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .turn-tab.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+    .turn-tab.theater-tab.active {
+      border-color: var(--theater-blue);
+      background: #EFF6FF;
+      color: #1D4ED8;
+    }
+    .turn-explain {
+      background: #F8FAFC;
+      border-left: 3px solid var(--accent);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12.3px;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+    .turn-explain.theater-exp { border-left-color: var(--theater-blue); background: #F8FAFF; }
+    .canvas-how-row {
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: #065F46;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    /* Output */
+    .prompt-box {
+      width: 100%;
+      min-height: 260px;
+      border: 1.5px solid var(--accent-border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #0F172A;
+      background: #FCFDFF;
+      resize: vertical;
+      outline: none;
+    }
+    .prompt-box:focus { border-color: var(--accent); }
+    .char-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .action-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin-top: 9px; }
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 11px;
+      min-height: 44px;
+      padding: 9px 11px;
+      font-size: 13.8px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary.theater-primary { background: var(--theater-blue); }
+    .btn-secondary { background: #F1F5F9; color: #1E293B; border: 1px solid #CBD5E1; }
+
+    .mini-actions { display: flex; gap: 6px; align-items: center; }
+    .link-btn {
+      background: transparent;
+      border: none;
+      color: var(--accent-dark);
+      font-size: 12.2px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 3px 6px;
+      white-space: nowrap;
+    }
+
+    /* Rescue Kit */
+    .rescue-grid { display: grid; grid-template-columns: 1fr; gap: 7px; margin-top: 8px; }
+    .rescue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .rescue-item.rescue-theater { background: #EFF6FF; border-color: #BFDBFE; }
+    .rescue-item.rescue-exec { background: #FFFBEB; border-color: #FCD34D; }
+    .rescue-item.rescue-nocode { background: #ECFDF5; border-color: #6EE7B7; }
+    .delivery-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #F0FDF4;
+      border: 1.5px solid #BBF7D0;
+    }
+    .delivery-box.code-mode {
+      background: #F8FAFC;
+      border-color: #CBD5E1;
+    }
+    .delivery-btn.active {
+      background: #ECFDF5;
+      border-color: #059669;
+      color: #065F46;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.14);
+    }
+    .delivery-btn.active small { color: #059669; }
+    .delivery-btn.code-btn.active {
+      background: #EEF2FF;
+      border-color: #4F46E5;
+      color: #3730A3;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.14);
+    }
+    .delivery-btn.code-btn.active small { color: #4F46E5; }
+    .delivery-hint {
+      margin: 7px 0 0;
+      font-size: 11.8px;
+      color: #166534;
+      line-height: 1.45;
+    }
+    .delivery-box.code-mode .delivery-hint { color: #475569; }
+    .rescue-item.rescue-high { background: #FDF2F8; border-color: #FBCFE8; }
+    .rescue-info { min-width: 0; flex: 1; }
+    .rescue-name { font-size: 13px; font-weight: 800; color: #1E293B; }
+    .rescue-sub { font-size: 11.5px; color: var(--muted); }
+    .rescue-copy-btn {
+      flex-shrink: 0;
+      appearance: none;
+      border: 1.5px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tip-note {
+      margin-top: 10px;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      color: #92400E;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12.3px;
+      line-height: 1.5;
+    }
+
+
+    /* ---- v5 Image Cropper Studio ---- */
+    .crop-card {
+      border: 1.5px solid var(--accent-border);
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAFBFD 100%);
+    }
+    .crop-body { display: block; }
+    .crop-body.collapsed { display: none; }
+    .crop-dropzone {
+      border: 2px dashed #94A3B8;
+      border-radius: 14px;
+      padding: 18px 14px;
+      text-align: center;
+      background: #F8FAFC;
+      transition: all 0.16s ease;
+    }
+    .crop-dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: scale(1.01);
+    }
+    .crop-dz-icon { font-size: 28px; line-height: 1.1; margin-bottom: 6px; }
+    .crop-dz-title { font-size: 14px; font-weight: 800; color: #1E293B; margin: 0 0 4px; }
+    .crop-dz-sub { font-size: 12px; color: #64748B; margin: 0 0 12px; }
+    .crop-pick-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+    .crop-pick-btn {
+      appearance: none;
+      border: 1.5px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      border-radius: 11px;
+      min-height: 44px;
+      padding: 8px 8px;
+      font-size: clamp(12.5px, 3.2vw, 13.8px);
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .crop-pick-btn.alt {
+      background: #fff;
+      color: var(--accent-dark);
+      border-color: var(--accent);
+    }
+    .crop-privacy {
+      font-size: 11.4px;
+      color: #64748B;
+      margin: 10px 0 0;
+    }
+    .crop-editor { display: none; }
+    .crop-editor.show { display: block; }
+    .crop-canvas-wrap {
+      background: #0F172A;
+      border-radius: 13px;
+      padding: 8px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .crop-canvas {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      border-radius: 6px;
+      cursor: crosshair;
+    }
+    .crop-canvas-hint {
+      font-size: 11.5px;
+      color: #CBD5E1;
+      margin: 6px 0 0;
+      line-height: 1.4;
+    }
+    .crop-tools-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      margin-top: 9px;
+    }
+    .crop-tool-btn {
+      appearance: none;
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      color: #1E293B;
+      border-radius: 10px;
+      min-height: 40px;
+      padding: 6px 2px;
+      font-size: clamp(10.5px, 2.75vw, 12.6px);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .crop-tool-btn:active { transform: scale(0.97); }
+    .crop-angle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 9px;
+      padding: 8px 10px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .crop-angle-label {
+      font-size: 12.2px;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .crop-angle-slider {
+      flex: 1;
+      min-width: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .crop-angle-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      min-width: 44px;
+      text-align: right;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .crop-angle-reset {
+      appearance: none;
+      border: 1px solid #CBD5E1;
+      background: #fff;
+      color: #334155;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .crop-enhance-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .crop-enh-btn {
+      appearance: none;
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      color: #334155;
+      border-radius: 10px;
+      padding: 7px 4px;
+      font-size: clamp(11.2px, 2.9vw, 12.8px);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .crop-enh-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+    .crop-preview-box {
+      margin-top: 10px;
+      border: 1.5px solid var(--accent-border);
+      border-radius: 12px;
+      padding: 10px;
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(45deg, #F1F5F9 25%, transparent 25%),
+        linear-gradient(-45deg, #F1F5F9 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #F1F5F9 75%),
+        linear-gradient(-45deg, transparent 75%, #F1F5F9 75%);
+      background-size: 14px 14px;
+      background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+      text-align: center;
+    }
+    .crop-preview-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+    }
+    .crop-preview-img {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      max-height: 240px;
+      border: 1px solid #CBD5E1;
+      border-radius: 7px;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    .crop-preview-note {
+      font-size: 11.4px;
+      color: #475569;
+      margin: 7px 0 0;
+      line-height: 1.45;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 6px;
+      padding: 4px 8px;
+      display: inline-block;
+    }
+    .crop-actions-main {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 8px;
+      margin-top: 9px;
+    }
+    .crop-actions-sub {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 7px;
+    }
+    .crop-sub-btn {
+      appearance: none;
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      color: #334155;
+      border-radius: 10px;
+      min-height: 38px;
+      padding: 6px 8px;
+      font-size: 12.6px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .crop-sub-btn.danger { color: #BE123C; border-color: #FECDD3; background: #FFF1F2; }
+    .crop-file-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
+
+    /* Fixed Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+      z-index: 50;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .bottom-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .bottom-status { font-size: 12px; font-weight: 700; color: #334155; white-space: nowrap; }
+    .bottom-status strong { color: var(--accent-dark); }
+    .bottom-copy { flex: 1; min-height: 42px; font-size: 13.5px; }
+    .bottom-jump { flex-shrink: 0; min-height: 42px; padding: 0 10px; font-size: 12.5px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(16px);
+      background: #0F172A;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 80;
+      max-width: 92vw;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Back to Top */
+    .top-btn {
+      position: fixed;
+      right: 12px;
+      bottom: 78px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 900;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+    }
+    .top-btn.show { display: flex; }
+
+    .footer { text-align: center; margin-top: 14px; font-size: 12px; color: var(--muted); }
+    .footer a { color: var(--accent-dark); font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body data-tier="mid">
+  <div class="container">
+    <header class="hero">
+      <h1>全科引導＆數學圖解 Prompt 產生器</h1>
+      <div class="hero-sub-row">
+        <p>本機裁切單題圖 ＋ 全科 Step by Step ＋ 小一～高三 80 題數學藍圖</p>
+        <a class="manual-link" href="./manual.html">📖 操作手冊</a>
+      </div>
+      <div class="hero-links">
+        <a class="demo-link" href="./theater_coin_demo.html">劇場播放四幕動畫範例</a>
+        <a class="demo-link" href="./pineapple_cake_math.html">鳳梨酥教學範例</a>
+      </div>
+      <div class="steps-strip" aria-label="使用三步驟">
+        <div class="step-pill">① 選圖留白裁切</div>
+        <div class="step-pill">② 選年級與模式</div>
+        <div class="step-pill">③ Canvas 直接看</div>
+      </div>
+    </header>
+
+    <!-- Pro-on-Free Boost Panel -->
+    <section class="card card-boost" aria-label="免費版升級 Pro 品質核心引擎">
+      <label class="boost-switch-row">
+        <span class="card-title" style="color:#92400E;">⚡ 啟用「免費版 → Pro 級畫質」強效工程指令</span>
+        <input type="checkbox" id="proBoostChk" checked />
+      </label>
+      <p class="boost-desc">
+        開啟後自動注入防錯與直出強化鎖：要求 AI <strong>內部自己驗算確認並直接輸出動畫</strong>，不要丟一堆文字反問學生「確認無誤嗎」：
+      </p>
+      <div class="boost-pills">
+        <div class="b-pill">🖥️ Canvas 預覽・不吐程式碼</div>
+        <div class="b-pill">🔄 無 Canvas 自動降級純對話</div>
+        <div class="b-pill">⚡ 靜默自檢・不反問確認</div>
+        <div class="b-pill">🙈 防同幕暴雷＋>=12px 留白</div>
+      </div>
+    </section>
+
+
+    <!-- Step 1: Image Selection, Drag-Crop, Rotate & Download Studio (v5 NEW) -->
+    <section class="card crop-card" id="cropSection" aria-label="裁切數學題目圖片">
+      <div class="card-header" style="margin-bottom:8px;">
+        <h2 class="card-title">1. 裁切單題圖片 <span class="badge badge-gold">內建裁圖</span></h2>
+        <div class="mini-actions">
+          <span class="badge" id="cropStatusBadge">尚未選圖</span>
+          <button type="button" class="link-btn" id="cropCollapseBtn">收合 ▲</button>
+        </div>
+      </div>
+
+      <div class="crop-body" id="cropBody">
+        <input type="file" id="cropFileInput" class="crop-file-hidden" accept="image/*" />
+        <input type="file" id="cropCamInput" class="crop-file-hidden" accept="image/*" capture="environment" />
+
+        <!-- Empty Dropzone -->
+        <div class="crop-dropzone" id="cropDropzone">
+          <div class="crop-dz-icon" aria-hidden="true">✂️</div>
+          <p class="crop-dz-title">選取或拍下整頁考卷，框出單一題目</p>
+          <p class="crop-dz-sub">支援點選相簿／拍照、電腦拖曳圖片，或直接按 Ctrl+V／Cmd+V 貼上截圖</p>
+          <div class="crop-pick-row">
+            <button type="button" class="crop-pick-btn" id="cropPickFileBtn">🖼️ 選相簿／檔案</button>
+            <button type="button" class="crop-pick-btn alt" id="cropPickCamBtn">📷 直接拍照</button>
+          </div>
+          <p class="crop-privacy">🔒 全程在您的瀏覽器本機處理，圖片不會上傳至任何伺服器（選填，可直接往下跳到第 2 步）</p>
+        </div>
+
+        <!-- Active Crop Editor -->
+        <div class="crop-editor" id="cropEditor">
+          <div class="crop-canvas-wrap">
+            <canvas id="cropCanvas" class="crop-canvas" aria-label="互動圖片裁切畫布"></canvas>
+            <p class="crop-canvas-hint">拖曳框內移動 · 拖曳四角／四邊縮放 · 請特別確認左側題號與首字沒被切到</p>
+          </div>
+
+          <div class="crop-tools-4" aria-label="旋轉與選取工具">
+            <button type="button" class="crop-tool-btn" id="cropRotLeftBtn">↺ 左轉 90°</button>
+            <button type="button" class="crop-tool-btn" id="cropRotRightBtn">↻ 右轉 90°</button>
+            <button type="button" class="crop-tool-btn" id="cropFullBtn">⬚ 全選</button>
+            <button type="button" class="crop-tool-btn" id="cropReplaceBtn">🔁 換一張</button>
+          </div>
+
+          <div class="crop-angle-row">
+            <span class="crop-angle-label">📐 微調拉正</span>
+            <input type="range" id="cropAngleSlider" class="crop-angle-slider" min="-15" max="15" step="0.5" value="0" aria-label="傾斜角度微調" />
+            <span class="crop-angle-val" id="cropAngleVal">0.0°</span>
+            <button type="button" class="crop-angle-reset" id="cropAngleResetBtn">歸零</button>
+          </div>
+
+          <div class="crop-enhance-row" role="group" aria-label="清晰度濾鏡">
+            <button type="button" class="crop-enh-btn active" data-enh="orig">原色保留</button>
+            <button type="button" class="crop-enh-btn" data-enh="bright">清晰增亮</button>
+            <button type="button" class="crop-enh-btn" data-enh="gray">灰階去陰影</button>
+          </div>
+
+          <label class="toggle-row">
+            <span>四周自動留白邊（避免 AI 辨識切到負號、小數點與頂點代號）</span>
+            <input type="checkbox" id="cropMarginChk" checked />
+          </label>
+
+          <div class="crop-preview-box">
+            <div class="crop-preview-head">
+              <span>裁切結果即時預覽</span>
+              <span class="badge" id="cropDimBadge">— × — px</span>
+            </div>
+            <img id="cropPreviewImg" class="crop-preview-img" alt="裁切後的數學題目預覽圖" />
+            <p class="crop-preview-note">📱 iPhone 或嵌入網頁若未自動下載，可直接<strong>長按上方預覽圖 → 儲存影像</strong>（電腦按右鍵另存）。</p>
+          </div>
+
+          <div class="crop-actions-main">
+            <button type="button" class="btn btn-primary" id="cropDownloadBtn">⬇️ 下載裁切圖 (PNG)</button>
+            <button type="button" class="btn btn-secondary" id="cropCopyImgBtn">📋 複製圖片</button>
+          </div>
+
+          <div class="crop-actions-sub">
+            <button type="button" class="crop-sub-btn danger" id="cropClearBtn">🗑️ 清除圖片</button>
+            <button type="button" class="crop-sub-btn" id="cropNextStepBtn">↓ 下一步：選年級與問題</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2: Grade (4 tiers in one strict horizontal row) -->
+    <section class="card" id="tierSection" aria-label="選擇年級">
+      <div class="card-header">
+        <h2 class="card-title">2. 選擇學段與年級</h2>
+        <span class="badge" id="tierBadge">共 20 題含藍圖</span>
+      </div>
+      <div class="tier-row" role="tablist">
+        <button type="button" class="seg-btn" data-tier="low" role="tab">
+          國小低年級
+          <small>小一～小二</small>
+        </button>
+        <button type="button" class="seg-btn active" data-tier="mid" role="tab">
+          國小中高年級
+          <small>小三～小六</small>
+        </button>
+        <button type="button" class="seg-btn" data-tier="junior" role="tab">
+          國中階段
+          <small>國一～國三</small>
+        </button>
+        <button type="button" class="seg-btn high-btn" data-tier="high" role="tab">
+          高中階段
+          <small>高一～高三</small>
+        </button>
+      </div>
+      <div class="subgrade-row" id="subgradeRow" aria-label="細分年級"></div>
+
+      <label class="field-label" style="margin-top:11px;">選擇科目（預設數學；非數學科自動切換 Step by Step 引導 Prompt）</label>
+      <div class="subject-row" id="subjectRow" role="tablist" aria-label="選擇科目">
+        <button type="button" class="subj-btn active" data-subj="math" role="tab">數學<small>80題劇場</small></button>
+        <button type="button" class="subj-btn" data-subj="chinese" role="tab">國語文<small>閱讀文言</small></button>
+        <button type="button" class="subj-btn" data-subj="english" role="tab">英語文<small>文法閱讀</small></button>
+        <button type="button" class="subj-btn" data-subj="science" role="tab">自然<small>理化生地</small></button>
+        <button type="button" class="subj-btn" data-subj="social" role="tab">社會<small>歷地公</small></button>
+        <button type="button" class="subj-btn" data-subj="other" role="tab">其他<small>跨科綜合</small></button>
+      </div>
+      <div class="subj-note" id="subjNote"></div>
+
+      <!-- High School Dedicated Options Panel -->
+      <div class="high-panel" id="highPanel" aria-label="高中階段專屬進階選項">
+        <div class="high-panel-head">
+          <span>🎓 高中階段專屬設定（108 課綱）</span>
+          <a href="./theater_coin_demo.html">看高中機率劇場範例 ↗</a>
+        </div>
+
+        <label class="field-label" style="margin-top:0;">課程分流</label>
+        <div class="seg-4" id="hsTrackRow">
+          <button type="button" class="seg-btn high-btn active" data-hstrack="general">
+            不分流
+            <small>高一／共同</small>
+          </button>
+          <button type="button" class="seg-btn high-btn" data-hstrack="mathA">
+            數 A
+            <small>偏理工資工</small>
+          </button>
+          <button type="button" class="seg-btn high-btn" data-hstrack="mathB">
+            數 B
+            <small>偏人文商管</small>
+          </button>
+          <button type="button" class="seg-btn high-btn" data-hstrack="mathJia">
+            選修數甲
+            <small>高三／分科</small>
+          </button>
+        </div>
+
+        <label class="field-label">練習目標／題型</label>
+        <div class="seg-4" id="hsGoalRow">
+          <button type="button" class="seg-btn high-btn active" data-hsgoal="exam">
+            段考觀念
+            <small>完整步驟</small>
+          </button>
+          <button type="button" class="seg-btn high-btn" data-hsgoal="gsat">
+            學測素養
+            <small>情境建模</small>
+          </button>
+          <button type="button" class="seg-btn high-btn" data-hsgoal="ast">
+            分科進階
+            <small>嚴謹推證</small>
+          </button>
+          <button type="button" class="seg-btn high-btn" data-hsgoal="multi">
+            多選除錯
+            <small>(A)~(E)排查</small>
+          </button>
+        </div>
+
+        <label class="toggle-row">
+          <span>嚴謹標註定義域與限制條件（分母≠0、真數&gt;0、角度／端點範圍）</span>
+          <input type="checkbox" id="hsDomainChk" checked />
+        </label>
+        <label class="toggle-row">
+          <span>通關後／第 4 幕附「LaTeX 公式＋推導理由」雙欄回顧</span>
+          <input type="checkbox" id="hsLatexChk" checked />
+        </label>
+        <label class="toggle-row">
+          <span>若為 (A)～(E) 多選／單選題，拆解每個選項的反例或驗證理由</span>
+          <input type="checkbox" id="hsMultiChk" checked />
+        </label>
+        <label class="toggle-row">
+          <span>涉及近似值／68-95-99.7 經驗法則時，補充精確值差異提醒</span>
+          <input type="checkbox" id="hsApproxChk" checked />
+        </label>
+      </div>
+    </section>
+
+    <!-- Step 2: Question Picker -->
+    <section class="card" aria-label="選擇卡關問題">
+      <div class="card-header">
+        <h2 class="card-title">3. 挑出你卡住的地方</h2>
+        <div class="mini-actions">
+          <span class="badge" id="selCountBadge">已選 0 / 3</span>
+          <button type="button" class="link-btn" id="clearSelBtn">清除</button>
+        </div>
+      </div>
+
+      <div class="selected-tray" id="selectedTray">
+        <span class="sel-empty">點選下方問題（最多複選 3 題，也可不選直接產生通用版）</span>
+      </div>
+
+      <div class="search-row">
+        <input type="search" id="searchInput" class="search-input" placeholder="搜尋：分數、天平、圓心角、十格陣、速率…" />
+        <button type="button" id="recommendBtn" class="rec-btn">🎲 推薦 2 題</button>
+      </div>
+
+      <div class="cat-row" id="catRow" aria-label="問題分類"></div>
+      <div class="q-list" id="qList"></div>
+    </section>
+
+    <!-- Step 3: Output Mode & Options -->
+    <section class="card" aria-label="設定生成與引導方式">
+      <div class="card-header">
+        <h2 class="card-title">4. 選擇Gemini解題顯示模式與動畫風格</h2>
+        <span class="badge badge-blue" id="theaterNewBadge">🎭 含四幕劇場</span>
+      </div>
+
+      <label class="field-label">輸出模式（預設為「直接執行」— AI 自檢驗算後立刻呈現，不反問學生確認）</label>
+      <div class="seg-5" id="modeRow">
+        <button type="button" class="seg-btn theater-btn active" data-mode="theater">
+          劇場播放
+          <small>四幕動畫</small>
+        </button>
+        <button type="button" class="seg-btn" data-mode="html">
+          互動闖關
+          <small>闖關動畫</small>
+        </button>
+        <button type="button" class="seg-btn" data-mode="chatvisual">
+          純對話
+          <small>直接圖解</small>
+        </button>
+        <button type="button" class="seg-btn" data-mode="voice">
+          語音導引
+          <small>Live伴學</small>
+        </button>
+        <button type="button" class="seg-btn" data-mode="twoturn">
+          師長審題
+          <small>雙回合核對</small>
+        </button>
+      </div>
+
+      <!-- v7 NEW: Delivery Method Selector (Removes forced ```html``` code block by default!) -->
+      <div class="delivery-box" id="deliveryBox" aria-label="交付呈現方式">
+        <label class="field-label" style="margin-top:0;color:#065F46;" id="deliveryLabel">呈現方式（v7 修正：預設不再吐出整段 HTML 程式碼！）</label>
+        <div class="seg-2" id="deliveryRow">
+          <button type="button" class="seg-btn delivery-btn active" data-delivery="canvas">
+            🖥️ Canvas 預覽（推薦）
+            <small>無預覽自動降級純對話</small>
+          </button>
+          <button type="button" class="seg-btn delivery-btn code-btn" data-delivery="code">
+            💾 輸出 HTML 原始碼
+            <small>供下載／Google Sites</small>
+          </button>
+        </div>
+        <p class="delivery-hint" id="deliveryHint">
+          💡 使用前請在 Gemini 輸入框的「＋」或工具選單開啟 <strong>Canvas</strong>；若目前介面沒有 Canvas，Prompt 會命令 Gemini <strong>不貼程式碼</strong>，自動降級為圖解式純對話引導！
+        </p>
+      </div>
+
+      <!-- Theater Config + Mini Wireframe Preview -->
+      <div class="theater-panel" id="theaterPanel" aria-label="劇場播放模式設定">
+        <div class="theater-panel-head">
+          <span>🎭 四幕劇場＋方格紙 SVG＋五鍵播放列</span>
+          <a href="./theater_coin_demo.html" style="font-size:11.5px;color:#2563EB;text-decoration:none;white-space:nowrap;">看完整範例 ↗</a>
+        </div>
+
+        <div class="theater-preview" aria-hidden="true">
+          <div class="tp-head">
+            <span class="tp-pill-w">單元名稱</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">藍底白字粗體標題</span>
+            <span class="tp-pill-y">第 2 幕 / 4</span>
+          </div>
+          <div class="tp-prob">淡黃題目區：已知條件用 <b>藍色粗體</b> 標示，下方橫排選項膠囊（高中支援 (A)～(E)）</div>
+          <div class="tp-legend">
+            <span><i class="tp-dot" style="background:#2563EB"></i>已知量</span>
+            <span><i class="tp-dot" style="background:#EA580C"></i>變化／步驟提示</span>
+            <span>? 未知量（提問幕先不暴雷）</span>
+          </div>
+          <div class="tp-stage">
+            <div class="tp-chips">
+              <span class="tp-chip-b">已知條件 A</span>
+              <span class="tp-chip-o">關鍵目標 = ?</span>
+            </div>
+            <div style="font-size:9px;color:#64748B;">（中間層依所選數學題型動態繪製精準 SVG 動畫）</div>
+            <div class="tp-hint-card"><span>橘色變化：</span>核心公式步驟 ＋ 深色引導提問句</div>
+          </div>
+          <div class="tp-controls">
+            <div class="tp-btn tp-btn-w">⏮ 上一幕</div>
+            <div class="tp-btn tp-btn-g">▶ 播放</div>
+            <div class="tp-btn tp-btn-y">⏸ 暫停</div>
+            <div class="tp-btn tp-btn-b">🔄 重播</div>
+            <div class="tp-btn tp-btn-o">下一幕 ⏭</div>
+          </div>
+        </div>
+
+        <label class="field-label" style="margin-top:0;">執行方式（學生請用「一鍵直出」；「師長雙回合」僅供老師／家長先審分鏡）</label>
+        <div class="seg-2" id="theaterTurnsRow">
+          <button type="button" class="seg-btn theater-btn active" data-tturns="1">
+            ⚡ 一鍵直出（學生預設）
+            <small id="theaterTurn1Sub">自檢後開 Canvas／降級圖解</small>
+          </button>
+          <button type="button" class="seg-btn theater-btn" data-tturns="2">
+            師長雙回合審題
+            <small>老師／家長先看分鏡</small>
+          </button>
+        </div>
+
+        <label class="field-label">自動播放每幕停留秒數</label>
+        <div class="seg-3" id="theaterSecRow">
+          <button type="button" class="seg-btn theater-btn" data-tsec="2.2">2.2 秒<small>節奏明快</small></button>
+          <button type="button" class="seg-btn theater-btn active" data-tsec="2.8">2.8 秒<small>預設舒適</small></button>
+          <button type="button" class="seg-btn theater-btn" data-tsec="3.6">3.6 秒<small>慢速細看</small></button>
+        </div>
+      </div>
+
+      <label class="field-label">提示難度</label>
+      <div class="seg-3" id="hintRow">
+        <button type="button" class="seg-btn" data-hint="gentle">
+          溫柔拆解
+          <small>多一點提示</small>
+        </button>
+        <button type="button" class="seg-btn active" data-hint="socratic">
+          蘇格拉底反問
+          <small>自己想通</small>
+        </button>
+        <button type="button" class="seg-btn" data-hint="challenge">
+          挑戰模式
+          <small>只給線索</small>
+        </button>
+      </div>
+
+      <label class="field-label">動畫視覺風格（一般模式也能套用「四幕劇場風」配色與方格紙）</label>
+      <div class="seg-4" id="styleRow">
+        <button type="button" class="seg-btn" data-style="playful">
+          溫暖手繪
+          <small>柔和清楚</small>
+        </button>
+        <button type="button" class="seg-btn" data-style="lab">
+          數學實驗
+          <small>滑桿最齊</small>
+        </button>
+        <button type="button" class="seg-btn" data-style="minimal">
+          極簡清晰
+          <small>專注重點</small>
+        </button>
+        <button type="button" class="seg-btn theater-btn active" data-style="theater">
+          四幕劇場風
+          <small>藍橘方格紙</small>
+        </button>
+      </div>
+
+      <label class="field-label" for="targetPosInput">要問圖片中的哪一題？（選填，整頁考卷建議填寫）</label>
+      <input type="text" id="targetPosInput" class="text-input" placeholder="例如：第 3 題、多選第 8 題、右下角紅筆圈起來那題" />
+
+      <label class="field-label" for="extraNoteInput">補充你的想法或目前算式（選填）</label>
+      <input type="text" id="extraNoteInput" class="text-input" placeholder="例如：我算出 (B) 但不確定 (D) 有沒有反例" />
+
+      <label class="toggle-row">
+        <span>AI 內部靜默驗題＋雙解法驗算後直接執行（僅圖片模糊缺條件時才停下詢問）</span>
+        <input type="checkbox" id="verifyFirstChk" checked />
+      </label>
+      <label class="toggle-row">
+        <span>禁止同幕／提前暴雷答案（提問幕先顯示 = ?，下一幕才揭曉）</span>
+        <input type="checkbox" id="noSpoilerChk" checked />
+      </label>
+      <label class="toggle-row">
+        <span>加上「SVG 防裁切＋膠囊間距>=12px＋零外鏈」硬性規範</span>
+        <input type="checkbox" id="safeSvgChk" checked />
+      </label>
+    </section>
+
+    <!-- Step 4: Prompt Output -->
+    <section class="card" id="outputSection" aria-label="產生的 Prompt">
+      <div class="card-header">
+        <h2 class="card-title">5. 複製 Prompt 送給 Gemini</h2>
+        <button type="button" class="link-btn" id="resetPromptBtn">↺ 還原自動內容</button>
+      </div>
+
+      <div class="turn-tabs" id="turnTabs">
+        <button type="button" class="turn-tab active" data-turn="1">① 師長審題：核對分鏡</button>
+        <button type="button" class="turn-tab" data-turn="2">② 確認後：生成動畫</button>
+      </div>
+
+      <div class="turn-explain" id="turnExplain"></div>
+      <div class="canvas-how-row" id="canvasHowRow">
+        <strong>如何開啟 Gemini「＋」→ Canvas：</strong>打開 Gemini 對話框 → 點左下角「<strong>＋</strong>」（或工具選單）→ 選取「<strong>Canvas</strong>」→ 出現 Canvas 標記後再上傳題目圖片並貼上 Prompt。
+      </div>
+
+      <textarea id="promptOutput" class="prompt-box" spellcheck="false" aria-label="產生的提示詞"></textarea>
+      <div class="char-meta">
+        <span id="promptLenText">長度：0 字</span>
+        <span id="promptModeBadge">🎭 劇場・Canvas 預覽</span>
+      </div>
+
+      <div class="action-row">
+        <button type="button" id="copyBtn" class="btn btn-primary">📋 一鍵複製目前指令</button>
+        <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">開啟 Gemini ↗</a>
+      </div>
+
+      <div class="tip-note" id="outputTipNote">
+        <strong>學生一鍵用法（v7）：</strong>① 先在 Gemini 輸入框「＋」工具選單開啟 <strong>Canvas</strong>（沒看到也沒關係）→ ② 上傳裁切完整的單題圖片（確認<strong>左邊題號與首字沒被切掉</strong>）並貼上 Prompt → ③ 有 Canvas 就直接顯示互動劇場；沒 Canvas 會<strong>自動降級為純對話圖解分鏡</strong>，不丟一堆程式碼嚇到學生。
+      </div>
+    </section>
+
+    <!-- Step 5: Free-tier Rescue Kit -->
+    <section class="card" aria-label="免費版救援與升級指令包">
+      <div class="card-header">
+        <h2 class="card-title">6. Gemini免費版一鍵救援／畫質升級包</h2>
+        <span class="badge badge-gold">遇到問題直接複製</span>
+      </div>
+      <p style="margin:0 0 6px;font-size:12.5px;color:#475569;">
+        若 Gemini 又吐出整段 HTML 原始碼、反問確認、標籤壓線、同幕暴雷或輸出截斷，不必重來，同對話貼上對應救援指令即可：
+      </p>
+      <div class="rescue-grid" id="rescueGrid"></div>
+    </section>
+
+    <footer class="footer">
+      v7 零外部依賴單檔版（Canvas 預覽＋自動降級純對話＋內建裁圖＋80 題）· 適用於 GitHub Pages 與 Google Sites · <a href="./theater_coin_demo.html">劇場播放四幕動畫範例</a> · <a href="./pineapple_cake_math.html">鳳梨酥教學範例</a> · <a href="./manual.html">📖 操作手冊</a>
+    </footer>
+  </div>
+
+  <!-- Fixed Bottom Bar -->
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <div class="bottom-status">已選 <strong id="bottomCount">0</strong>/3</div>
+      <button type="button" id="bottomCopyBtn" class="btn btn-primary bottom-copy">📋 複製劇場 Prompt</button>
+      <button type="button" id="jumpOutputBtn" class="btn btn-secondary bottom-jump">看全文</button>
+    </div>
+  </div>
+
+  <button type="button" id="topBtn" class="top-btn" aria-label="回到頂部">↑</button>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const QUESTIONS = {
+  "low": [
+    {
+      "id": "L01",
+      "cat": "加減法",
+      "label": "為什麼要「湊成 10」？畫出來給我看",
+      "visual": "十格陣（Ten-Frame）飛入補滿 10 顆動畫",
+      "note": "用兩個並排的十格陣動畫，把右邊的圓點移到左邊補滿 10 顆，再加剩下的數量。",
+      "primitives": "drawTenFrame(x,y,count,color) 畫 2×5 格網格（每格 r=14 圓點置中，留白>=8px），viewBox='0 0 380 185'",
+      "motion": "CSS transform translate() 0.7s ease-out 讓補位圓點沿弧線飛向左格空格並輕微彈跳",
+      "dualSync": "上方兩組十格陣同步聯動下方算式拆解方塊（例：8 + 5 → 8 + 2 + 3 → 10 + 3）",
+      "trap": "忘記從第二個數扣掉『借去湊 10』的那幾顆，導致重複計算",
+      "control": "點擊圓點逐顆搬運或一鍵「湊滿 10」動畫按鈕"
+    },
+    {
+      "id": "L02",
+      "cat": "加減法",
+      "label": "退位減法不夠減，怎麼「借一個十」？",
+      "visual": "一捆 10 根積木拆成 10 個一的動畫",
+      "note": "演示把 1 條十格積木拆散成 10 顆小積木，再拿走要減的數量。",
+      "primitives": "drawBase10(tens,ones) 以直長條(16×90px 含 10 等分線)與小方塊(16×16px)排成整齊格位",
+      "motion": "點擊『拆開十』後長條淡出並以 translate 分散成 10 顆單格方塊，再讓減數淡出飛走",
+      "dualSync": "同步標示直式十位劃掉減 1、個位上方補小『10』的位值變化",
+      "trap": "借十後忘記把十位少 1，或是反過來用較大數字減較小數字",
+      "control": "步驟按鈕：「① 夠減嗎？」→「② 拆開 1 個十」→「③ 劃掉減數」"
+    },
+    {
+      "id": "L03",
+      "cat": "加減法",
+      "label": "這題是青蛙往前跳還是往後跳？",
+      "visual": "0～20 數線上的青蛙跳格動畫",
+      "note": "畫出標示清楚刻度的數線，讓小青蛙依算式一格一格跳動並標出落點。",
+      "primitives": "drawNumberLine(min,max,step) 水平線＋等距刻度線＋下方置中數字標籤（寬度依區間自動縮放）",
+      "motion": "SVG quadratic path 弧線搭配 stroke-dashoffset 逐格描繪跳躍軌跡，青蛙圓點同步沿點跳動",
+      "dualSync": "每跳 1 格同步點亮上方計數器（+1 / −1）並標註起點、移動方向箭頭與終點",
+      "trap": "起點就誤算成第 1 步（多算 1），或加減方向弄反",
+      "control": "「往前跳(+1)」/「往後跳(-1)」單步按鈕與「自動重播」"
+    },
+    {
+      "id": "L04",
+      "cat": "加減法",
+      "label": "三個數字連加／連減，先算哪兩個比較快？",
+      "visual": "數字積木自動配對湊十連線圖",
+      "note": "先用動畫讓學生找出哪兩個數字合起來剛好是 10（或整十），再算第三個數字。",
+      "primitives": "3 張圓角數字卡片水平置中排列＋SVG 底部 U 型弧線連接被選中的兩張卡片",
+      "motion": "選對配對後兩卡上移合併成金黃色『10』大積木，再與第三張卡片平移動畫併合",
+      "dualSync": "卡片變化同時將橫式括號重新上色：(__ ＋ __) ＋ __",
+      "trap": "連減題誤用結合律（以為 15 − 6 − 4 = 15 − (6 − 4)）",
+      "control": "點擊兩張卡片嘗試配對湊十／湊整"
+    },
+    {
+      "id": "L05",
+      "cat": "加減法",
+      "label": "十位和個位怎麼對齊？會不會算混？",
+      "visual": "直式位值表（十位／個位不同底色）與積木條",
+      "note": "左邊『十位（藍底長條）』右邊『個位（橘底方塊）』對齊直式，強調滿 10 進 1。",
+      "primitives": "雙欄固定格線直式表格（col1=十位, col2=個位）＋下方對應十條／一方塊視覺槽",
+      "motion": "個位滿 10 顆時高亮框起並滑動縮合成 1 條十格條飛入十位欄頂端",
+      "dualSync": "右側數值直式與左側積木數量即時對應，進位紅字『1』閃爍提示",
+      "trap": "一位數與二位數相加時，把一位數錯對齊到十位",
+      "control": "步驟切換：「先算個位」→「滿十進一」→「再算十位」"
+    },
+    {
+      "id": "L06",
+      "cat": "加減法",
+      "label": "幫我檢查我是哪一步多算或少算了 1",
+      "visual": "可點擊逐顆數數的點數清單動畫",
+      "note": "把數字化成可一一點擊數數的小圓點，陪學生從頭慢慢點數核對答案。",
+      "primitives": "網格圓點陣（每 5 顆一組換色留空隙，避免視覺混淆）＋即時已數數字徽章",
+      "motion": "每點擊 1 顆圓點觸發 scale(1.2) 彈跳並變色打勾，標上小序號 1,2,3…",
+      "dualSync": "每滿 5 顆自動用虛線框圈出『一組 5』，同步顯示算式與數出來的總數對比",
+      "trap": "漏數最後一顆或同一個點重複點數兩次",
+      "control": "點擊逐顆點數＋「重置重新數」按鈕"
+    },
+    {
+      "id": "L07",
+      "cat": "應用題",
+      "label": "題目寫「多」，一定要用加法嗎？",
+      "visual": "上下對齊的一對一積木長條圖",
+      "note": "把兩個主角的物品上下一對一排齊，圈出多出來的部分，分辨誰多誰少再決定加減。",
+      "primitives": "雙排水平對齊積木條（每格等寬＋垂直對齊虛線）＋差異區虛線括號",
+      "motion": "依序畫出灰色一對一配對連線，再把『沒有配到』的多餘方塊亮起琥珀色閃爍",
+      "dualSync": "長條圖上方清楚標註『誰多』『誰少』文字卡，答對後才浮現正確加減符號",
+      "trap": "看到題目有『多』字就反射用加法，沒先判斷題目問的是較多者還是較少者",
+      "control": "「比比看誰多？」切換按鈕＋配對虛線顯示開關"
+    },
+    {
+      "id": "L08",
+      "cat": "應用題",
+      "label": "「比別人少 3 個」，到底誰比較多？",
+      "visual": "高低並排的長條積木比較動畫",
+      "note": "先用長條表示較多的那個人，再演示從後面切掉 3 格得到較少的人。",
+      "primitives": "上下等起點長條（主體長條＋被切離的虛線『少 3 格』尾段）",
+      "motion": "第二條長條先與第一條等長，答對後尾端 3 格淡出右移，露出正確比較長度",
+      "dualSync": "右側問號框同步在『比他少 → 減』與『反問較多者 → 加』間變色對照",
+      "trap": "看到『少』就誤用減法，忽略已知的是較少那個人",
+      "control": "先點選「誰比較多？」頭像／標籤，再解鎖切格動畫"
+    },
+    {
+      "id": "L09",
+      "cat": "應用題",
+      "label": "「吃掉、飛走、剩下」是加還是減？",
+      "visual": "物品淡出或飛走並計數剩餘的情境動畫",
+      "note": "用對應題目的簡單幾何插圖，演出原本有多少、後來離開多少、最後留下幾個。",
+      "primitives": "整齊網格排列的極簡 SVG 幾何圖示（圓點／三角形／愛心等簡單向量）＋分隔虛線",
+      "motion": "『離開／吃掉』的圖示先框出虛線再 opacity 變淡並往右上平滑移動，保留區高亮閃動",
+      "dualSync": "底部即時三格算式卡：[原本] [＋/−] [變化] ＝ [剩下]",
+      "trap": "把『原本有多少』和『現在剩下』位置填反，或逆向題誤用減法",
+      "control": "情境播放按鈕：「① 原本」→「② 變化」→「③ 數剩下」"
+    },
+    {
+      "id": "L10",
+      "cat": "應用題",
+      "label": "「排隊前面有幾人、後面有幾人」，怎麼算總人數？",
+      "visual": "排隊人物列隊圖（自己用醒目顏色標示）",
+      "note": "畫出排成一排的小人／圓點，特別亮起『自己』的位置，避免漏算或重複算自己。",
+      "primitives": "橫向等距圓點人偶列（左藍＝前面、中金星＝自己、右綠＝後面）＋分段大括號",
+      "motion": "依序亮起『前面區段』→ 閃爍放大『＋自己 1 人』→ 亮起『後面區段』並逐一編號",
+      "dualSync": "上方大括號與下方加法算式 [前面] ＋ [1(自己)] ＋ [後面] 顏色一一對應",
+      "trap": "直接把前面＋後面漏掉『自己』，或『從前面數第 5 個』時把第 5 個重複算兩次",
+      "control": "切換「前面有幾人」與「排在第幾個」對比按鈕"
+    },
+    {
+      "id": "L11",
+      "cat": "應用題",
+      "label": "題目裡哪一句才是真正要問的問題？",
+      "visual": "題目文字分色螢光筆高亮（條件藍／問題紅）",
+      "note": "先將題目分成『我知道的事』與『要找的答案』兩塊高亮卡片，用白話一句句帶讀。",
+      "primitives": "HTML 分段句塊卡片＋左側圖示徽章（藍＝條件、灰＝干擾資訊、紅＝真正的問題）",
+      "motion": "點擊『拆解題目』後多餘背景句自動淡灰縮小，關鍵條件與問句依序滑入重點欄",
+      "dualSync": "每點選一句條件就在下方簡易示意圖同步出現對應的數字徽章",
+      "trap": "被題目裡用不到的多餘數字（干擾條件）騙去加入算式",
+      "control": "點擊句子幫它分類貼上「條件」或「問題」標籤"
+    },
+    {
+      "id": "L12",
+      "cat": "應用題",
+      "label": "「合起來」和「相差」有什麼不一樣？",
+      "visual": "並排合併 vs 上下對齊比差距的雙模式動畫",
+      "note": "用按鈕切換『接在一起（合起來）』與『排齊比長短（相差）』兩種動畫對比。",
+      "primitives": "兩條不同顏色固定格寬長條（A 條與 B 條）在 SVG 畫布中動態改變目標 x/y",
+      "motion": "CSS transform 0.8s 平滑將兩條從『首尾相接變長』滑動切換到『左端對齊比尾端差』",
+      "dualSync": "模式切換同時更換下方公式模板：合起來 (＋) vs 相差 (大 − 小)",
+      "trap": "兩量相差題把兩個數字誤加在一起",
+      "control": "雙模式切換按鈕：「🔗 合起來」/「📏 比相差」"
+    },
+    {
+      "id": "L13",
+      "cat": "乘法入門",
+      "label": "「3 盤，每盤 4 顆」怎麼變成乘法算式？",
+      "visual": "一盤一盤出現並連加的點陣動畫",
+      "note": "先動畫逐盤放上物品並寫出連加算式，再折疊轉換成『被乘數 × 乘數』。",
+      "primitives": "drawGroups(groups, perGroup) 繪製圓盤容器與盤內整齊點陣（每盤下方附數字標籤）",
+      "motion": "盤子依序淡入並彈出連加『4 + 4 + 4』，再收合壓縮為醒目『4 × 3』徽章",
+      "dualSync": "清楚以顏色綁定：『每盤幾顆（藍）』×『有幾盤（橘）』＝總數",
+      "trap": "把『被乘數（單位量）』和『乘數（組數）』意義寫反",
+      "control": "步驟按鈕：「逐盤擺放」→「寫成連加」→「變身乘法」"
+    },
+    {
+      "id": "L14",
+      "cat": "乘法入門",
+      "label": "3 × 4 和 4 × 3 畫出來長一樣嗎？",
+      "visual": "可旋轉 90° 疊合的彩色點陣方陣",
+      "note": "畫出點陣方陣，並設計『轉一轉』按鈕，展示橫看跟直看總數一樣多。",
+      "primitives": "居中對齊的 rows×cols 圓點矩陣 `<g id='matrix'>` ＋外圍行數／列數括號",
+      "motion": "SVG transform rotate(90deg) 搭配 0.8s cubic-bezier 旋轉，行與列標籤同步轉正顯示",
+      "dualSync": "旋轉前後總點數徽章不變，橫排分組色框切換為直排分組色框",
+      "trap": "以為交換數字總數會改變，或看不懂點陣行列分組的意義",
+      "control": "「🔄 旋轉 90° 比較」與「橫看／直看塗色」按鈕"
+    },
+    {
+      "id": "L15",
+      "cat": "生活量感",
+      "label": "時鐘的短針跟長針各在指什麼？",
+      "visual": "可互動撥動指針的教學鐘面",
+      "note": "繪製大鐘面，短針與長針用不同顏色標示，外圈標出 5 分鐘刻度並可逐步撥動觀察。",
+      "primitives": "drawClock(hour, minute) 精準三角函數計算時針角 (h%12)*30+m*0.5 與分針角 m*6，含 60 小格",
+      "motion": "指針以 SVG transform rotate() 平滑轉動，點擊按鈕一次前進 5 分鐘／1 小時",
+      "dualSync": "鐘面外圈淡色顯示『05, 10, 15…』，同步聯動下方數位電子鐘 hh:mm",
+      "trap": "短針快走到下一個數字時（如 3:50），誤讀成 4:50",
+      "control": "「+5 分鐘」「+15 分鐘」「+1 小時」互動撥針按鈕"
+    },
+    {
+      "id": "L16",
+      "cat": "生活量感",
+      "label": "「差幾分到幾點」或「過了 30 分鐘」怎麼看？",
+      "visual": "分針掃過彩色扇形區域的時間經過動畫",
+      "note": "在鐘面上用半透明彩色扇形畫出分針走過的區間，跟著每 5 分鐘一跳數出來。",
+      "primitives": "教學鐘面＋SVG 圓弧扇形 `<path d='M cx cy L ... A ... Z'>` 表示經過區間",
+      "motion": "扇形掃描角隨時間滑桿即時展開，每經過 5 分鐘彈出小氣泡標記 +5, +10…",
+      "dualSync": "下方同步繪製時間數線：[開始時刻] ──(+？分)──→ [結束時刻]",
+      "trap": "把『1 小時 = 60 分鐘』誤當成 100 分鐘進行直式借位",
+      "control": "時間經過滑桿（0～60 分鐘）即時觀察扇形與指針"
+    },
+    {
+      "id": "L17",
+      "cat": "生活量感",
+      "label": "用 50 元、10 元、1 元怎麼付錢和找錢？",
+      "visual": "可點擊移動的硬幣圖示與收銀台托盤",
+      "note": "繪製清楚標示面額的硬幣圖示，演示先換錢（1 個 10 元換 10 個 1 元）再付錢／找零。",
+      "primitives": "不同大小與顏色的圓形硬幣 SVG（50 元金、10 元銀、1 元銅，中央置中粗體面額）",
+      "motion": "點擊『換成小錢』時 10 元硬幣閃爍並分裂展開成 10 枚 1 元硬幣飛入托盤",
+      "dualSync": "托盤上方即時計算『目前放入金額』並與『商品價格』進度條比對差額",
+      "trap": "硬幣枚數與總金額混淆，或找錢時數錯退位金額",
+      "control": "點擊硬幣放入／取出托盤＋「換零錢」按鈕"
+    },
+    {
+      "id": "L18",
+      "cat": "生活量感",
+      "label": "量東西沒從刻度 0 開始，怎麼讀長度？",
+      "visual": "可左右對齊移動的直尺與待測物動畫",
+      "note": "畫出一把放大刻度直尺，標出物體頭尾刻度，並演示一公分一公分跳格數出實際長度。",
+      "primitives": "drawRuler(maxCm) 精準長短刻度線（公分長、半公分中）＋上方水平待測鉛筆/緞帶 SVG",
+      "motion": "滑動按鈕可把直尺向左推至『對齊 0』動畫比對，或逐格畫出 +1cm 跳躍小弧",
+      "dualSync": "同時顯示『頭尾相減：尾 − 頭 ＝ 長度』與『一格一格數出的公分數』",
+      "trap": "直接把待測物右端指到的數字當成長度，忘記減掉起點刻度",
+      "control": "「滑動對齊 0」切換按鈕＋逐格跳數動畫"
+    },
+    {
+      "id": "L19",
+      "cat": "生活量感",
+      "label": "怎麼辨認正方形、長方形、三角形和圓形？",
+      "visual": "可點擊高亮「邊」與「角」的彩色圖形動畫",
+      "note": "用圖形高亮演示每種形狀有幾條直邊、幾個尖尖的角，並用顏色區分四邊是否等長。",
+      "primitives": "幾何形狀卡片 SVG（每條邊用獨立 `<line>` 繪製以便單獨上色，頂點加可發光小圓圈）",
+      "motion": "點擊『數數邊』時各邊依序發亮 stroke-width 加粗；『數數角』時頂點依序彈跳放大",
+      "dualSync": "圖形旁邊即時列示特徵表：[直邊幾條] / [尖角幾個] / [四邊一樣長嗎？]",
+      "trap": "把轉斜 45° 的正方形誤認成菱形（忽略四角仍是直角）",
+      "control": "「數直邊」「數尖角」「旋轉看看」三顆切換按鈕"
+    },
+    {
+      "id": "L20",
+      "cat": "生活量感",
+      "label": "左邊右邊、前後上下，跟照片方向一樣嗎？",
+      "visual": "標有清楚方位箭頭與視角提示的互動示意圖",
+      "note": "用簡單方格地圖與彩色箭頭，陪我一步一步找出目標物件的正確位置與方向。",
+      "primitives": "3×3 或 4×4 簡潔方格地圖（含上/下/左/右四向大箭頭與角色面向標記）",
+      "motion": "按提示依序將角色移動路線以虛線箭頭畫出並亮起目標格",
+      "dualSync": "下方同時用方向標籤顯示每一步『往左/右/上/下走幾格』",
+      "trap": "沒看清楚『從誰的視角』出發（自己面向前方 vs 照片裡面對我們的人）",
+      "control": "方向點選鍵或點擊格子猜出正確目標位置"
+    }
+  ],
+  "mid": [
+    {
+      "id": "M01",
+      "cat": "分數小數",
+      "label": "分數「剩下的幾分之幾」到底要乘誰？",
+      "visual": "可逐步切塊並移出保留區的方格盒／分數條動畫",
+      "note": "特別拆解基準量變化，先移除第一部分，再以虛線框圈出『剩下的部分』作為新的 1 份來切分。",
+      "primitives": "上下雙層同步模型：上方整盒網格（依數量精準排成 rows×cols）＋下方等寬分數長條",
+      "motion": "第一份淡出側移，保留區以動態虛線框（stroke-dashoffset）重新框為新的整體『1』再切份",
+      "dualSync": "同步顯示『具體數量扣減法』與『分數連乘法（剩 3/4 × 留 2/3）』雙視角卡片",
+      "trap": "看到第二次分數仍直接乘原本的總量，沒更新『剩下的』基準量",
+      "control": "雙視角切換按鈕：「用數量一步步算」/「直接看分數比例」"
+    },
+    {
+      "id": "M02",
+      "cat": "分數小數",
+      "label": "異分母加減為什麼要先通分？畫給我看",
+      "visual": "等長分數條細分刻度對齊疊合動畫",
+      "note": "畫出上下兩條等長的分數長條，動畫演示插入細分隔線變成相同格子後再相加或相減。",
+      "primitives": "drawFractionBar(x,y,w,num,den,color) 上下兩條完全等寬（例 w=320）＋第三條結果槽",
+      "motion": "點擊『通分切細』時用淡入垂直細線將原格子切細成最小公倍數格數，再將兩條色塊飛合",
+      "dualSync": "細分同時將分數數字同步擴分：1/2 → 3/6、1/3 → 2/6，強調分子分母同乘幾倍",
+      "trap": "直接把分子加分子、分母加分母（例如 1/2 + 1/3 = 2/5）",
+      "control": "「放大細分倍數」滑桿或一鍵「對齊通分動畫」按鈕"
+    },
+    {
+      "id": "M03",
+      "cat": "分數小數",
+      "label": "分數除以整數／分數，為什麼可以變倒數乘？",
+      "visual": "面積模型（切直再切橫）與等量份數計數動畫",
+      "note": "用長方形面積圖或分數條，直觀演示『裡面可以裝幾個』的意義，不直接背顛倒相乘。",
+      "primitives": "等長被除數長條＋可複製移動的『除數小積木尺』，依比例精準繪出每格寬度",
+      "motion": "逐塊搬移除數尺去疊滿被除數條，並高亮顯示剩餘不夠一完整塊的部分占幾分之幾",
+      "dualSync": "量完幾次後同步展開算式，對照為何『÷ a/b』等價於『× b/a』",
+      "trap": "誤把『被除數』也一起顛倒，或沒弄懂商是『幾份／幾倍』",
+      "control": "「放進 1 份」逐步計數按鈕＋「對照倒數乘法」開關"
+    },
+    {
+      "id": "M04",
+      "cat": "分數小數",
+      "label": "帶分數換假分數、約分擴分容易錯，怎麼看？",
+      "visual": "整塊蛋糕切成小塊與重新合併動畫",
+      "note": "用圓餅或長條分數模型，演示每 1 整塊被切成幾小塊，以及分子分母同時合併或切細。",
+      "primitives": "整數圓餅／矩形＋零頭塊（依分母精準以極座標三角函數切扇形或矩形等分）",
+      "motion": "點擊『切開全部』時整塊圓餅出現放射分割線，總片數逐片閃爍累計成假分數分子",
+      "dualSync": "切換『帶分數 ↔ 假分數』時上方文字公式同步高亮整數×分母＋分子",
+      "trap": "換假分數時忘記加回原本的分子，或約分時只有除分子沒除分母",
+      "control": "「切細（換假分數）」/「拼回整塊（換帶分數）」切換鈕"
+    },
+    {
+      "id": "M05",
+      "cat": "分數小數",
+      "label": "小數點到底要怎麼移？乘 10、除 100 老是搞反",
+      "visual": "位值表數字左右滑動動畫（小數點固定）",
+      "note": "用固定小數點的位值表，演示數字整體往左移變大、往右移變小，避免小數點亂跳。",
+      "primitives": "固定 7 欄位值格（千/百/十/個｜十分/百分/千分），小數點大紅圓固定於『個』與『十分』間",
+      "motion": "按下『×10』『÷10』時所有數字方塊整體向左／向右平移 1 格，空位自動彈入補『0』",
+      "dualSync": "上方即時顯示算式變化與倍數標籤（變大 10 倍 ← / 變小 10 倍 →）",
+      "trap": "乘 10 誤往右移數字，或補零位置漏掉小數點後的 0",
+      "control": "「×10」「×100」「÷10」「÷100」四顆平滑滑動按鈕"
+    },
+    {
+      "id": "M06",
+      "cat": "分數小數",
+      "label": "分數、小數和百分率比大小怎麼排？",
+      "visual": "同一條 0～1 綜合刻度數線定位動畫",
+      "note": "把所有數轉換後一一標記在同一個百格圖或 0～1 數線上，一眼看出大小順序。",
+      "primitives": "寬 340px 水平 0～1 數線（每 0.1 刻線＋可切換百格圖參考）＋垂直標記插針",
+      "motion": "將各數轉換成統一小數後，標記針依數值比例 x = x0 + val * W 滑落定點",
+      "dualSync": "數線點上保留原題寫法（分數／%），下方氣泡顯示統一轉換後的小數值方便排序",
+      "trap": "只看分子或小數點後位數長短（誤以為 0.25 > 0.4）",
+      "control": "「統一換成小數／百分率」轉換顯示開關"
+    },
+    {
+      "id": "M07",
+      "cat": "應用題",
+      "label": "幫我把這段應用題畫成「線段圖」",
+      "visual": "逐段伸長並標註括號數值的雙層線段圖",
+      "note": "把每句條件拆成一段一段長出來的線段圖，並把已知數值與『？』問號標在正確位置。",
+      "primitives": "drawBarSegment(y, startX, width, color, label) 含上下括號 `<path>` 與端點垂直短線",
+      "motion": "隨關卡推進，每條線段由 width:0 透過 scaleX / SVG transition 平滑向右生長",
+      "dualSync": "題目敘述句塊與對應伸出的線段同色高亮，問號處使用呼吸閃爍外框",
+      "trap": "多段條件線段基準起點沒對齊，導致加減關係判讀錯誤",
+      "control": "「逐句長出線段圖」分步推進按鈕"
+    },
+    {
+      "id": "M08",
+      "cat": "應用題",
+      "label": "和差問題／倍數問題，基準量 1 份要怎麼設？",
+      "visual": "基準量方塊與倍數複製延伸的線段圖",
+      "note": "先畫出代表『1 倍（基準量）』的線段，再用動畫複製相同長度標示多出的倍數與總和。",
+      "primitives": "基準單位方塊（固定寬度 wUnit）＋複製出的 n 個等寬色塊＋『多出/少掉』尾段虛線框",
+      "motion": "動畫把代表『多的零頭』剪掉或補齊後，總和等分成完全相同的幾份並高亮『1 份是多少』",
+      "dualSync": "同步列出『總和扣除零頭 → 除以總份數 → 求 1 份』的清晰步驟式",
+      "trap": "忘記把基準量自己算進『1 份』（例：甲是乙的 3 倍，總份數誤算成 3 份而非 1+3=4 份）",
+      "control": "步驟切換：「找 1 份」→「切掉零頭」→「平均分配」"
+    },
+    {
+      "id": "M09",
+      "cat": "應用題",
+      "label": "速率問題（相遇／追趕）的動態怎麼跑？",
+      "visual": "雙軌道同步前進並可暫停的速率進度條",
+      "note": "做雙車（或雙人）同步出發的進度條動畫，在相遇或追上瞬間暫停，標出距離和或距離差。",
+      "primitives": "兩條平行直線軌道（總距離依比例映射至 px）＋圓點車輛＋底部即時時間與距離差標尺",
+      "motion": "requestAnimationFrame 或時間滑桿依真實速率公式 x(t) = x0 + v*t 精準移動",
+      "dualSync": "移動同時即時更新距離進度：相遇用『速率和 × 時間』、追趕用『速率差 × 時間』",
+      "trap": "單位不一致（時速配分鐘）或相遇／追趕誤套相反的加減公式",
+      "control": "時間播放／暫停按鈕＋可手動來回拖曳的「時間滑桿 t」"
+    },
+    {
+      "id": "M10",
+      "cat": "應用題",
+      "label": "植樹問題／間隔問題到底要加 1 還是減 1？",
+      "visual": "數線上種樹／擺旗（兩端種、只種一端、封閉環）動畫",
+      "note": "用 3～5 棵小數量的圖形動畫，對比『間隔數』與『樹的棵數』一對一配對，推出加減 1 規律。",
+      "primitives": "等距線段（與可切換的圓環 SVG）＋交替標示『間隔色條』與『樹木圓點』配對",
+      "motion": "一對一把『第 1 棵 ↔ 第 1 間隔』連線配對，最後多出或缺少的那 1 棵紅圈閃爍",
+      "dualSync": "下方三種模式公式卡同步更新：兩端種 (+1)／一端種 (=)／兩端不種 (−1)",
+      "trap": "背錯加減 1 規則，忽略題目是直線還是圓形封閉步道",
+      "control": "三模式切換鈕：「兩端都種」「只種一端」「兩端不種/圓環」"
+    },
+    {
+      "id": "M11",
+      "cat": "應用題",
+      "label": "平均數、折扣「打幾折」和加成怎麼理解？",
+      "visual": "長條高度移多補少動畫／百格價格折扣條",
+      "note": "平均數演示高的積木移到矮的變一樣高；折扣用 100% 長條切掉折讓區。",
+      "primitives": "平均數：等寬直條圖＋水平目標平均虛線；折扣：寬 320px 百分比條（原價 100% 分色塊）",
+      "motion": "平均數：高條頂部方塊平滑飛落填補低條頂部；折扣：折掉的 20% 區塊向右淡出移離",
+      "dualSync": "同步顯示『移多補少後高度 ＝ 總和 ÷ 份數』或『打 8 折＝付 80%（省 20%）』",
+      "trap": "把『打 75 折』誤當成扣掉 75%（付 25%），或把『平均速率』當兩速率直接相加除以 2",
+      "control": "「一鍵拉平 / 重置」或「折扣 % 滑桿」觀察價格變化"
+    },
+    {
+      "id": "M12",
+      "cat": "幾何面積",
+      "label": "平行四邊形、三角形、梯形公式為什麼長這樣？",
+      "visual": "沿高剪貼平移／複製旋轉 180° 拼合動畫",
+      "note": "演示沿著『高』剪開平移成長方形，或複製相同圖形旋轉 180° 拼成平行四邊形。",
+      "primitives": "多邊形獨立 `<polygon>` 圖層＋垂直『高』虛線（附小直角記號）＋底邊彩色粗線",
+      "motion": "CSS transform translate() 或 rotate(180deg) 1s ease-in-out 平滑拼合成矩形/平行四邊形",
+      "dualSync": "拼合後同步高亮『原本底/上底+下底』對應新長方形長，以及為何要除以 2",
+      "trap": "把斜邊長度誤當成『高』，或算三角形／梯形面積忘記除以 2",
+      "control": "「✂️ 剪開拼合 / 🔄 複製旋轉」播放與還原按鈕"
+    },
+    {
+      "id": "M13",
+      "cat": "幾何面積",
+      "label": "複合圖形面積要怎麼「切開」或「挖掉」？",
+      "visual": "色塊高亮分割／補滿再扣掉的切換動畫",
+      "note": "提供按鈕切換『分割加法』與『補滿減法』兩種視覺策略，清楚標出每段對應邊長。",
+      "primitives": "精準座標組成的複合多邊形（L 型／凹型／回字）＋獨立半透明覆蓋色塊層",
+      "motion": "分割法依序亮起 A、B 子區塊；補滿法先淡入虛線大外框再將缺口淡紅切走",
+      "dualSync": "顯示邊長推導箭頭（例：總寬 − 左邊寬 ＝ 缺口寬），避免誤用無關數字",
+      "trap": "找不到隱藏邊長，或分割線兩側相加時重複計算重疊區域",
+      "control": "雙策略切換按鈕：「➕ 切開相加」/「➖ 補滿扣除」"
+    },
+    {
+      "id": "M14",
+      "cat": "幾何面積",
+      "label": "圓面積與扇形周長怎麼算？（容易漏掉兩條半徑）",
+      "visual": "扇形弧長紅線與兩條半徑藍線依序發亮動畫",
+      "note": "計算周長時沿外框繞一圈描線，用醒目顏色區分『曲線弧長』和『兩條直半徑』。",
+      "primitives": "drawSector(cx,cy,r,angleDeg) 拆解為獨立弧 `<path>`（紅）與兩條半徑 `<line>`（藍）",
+      "motion": "stroke-dashoffset 依序描繪：① 曲線弧長 → ② 左半徑 → ③ 右半徑 繞完閉合外圈",
+      "dualSync": "周長公式分色顯示：[弧長 (紅)] ＋ [半徑 (藍)] ＋ [半徑 (藍)]",
+      "trap": "算扇形『周長』只算了曲線弧長，漏加封閉所需的兩條直半徑",
+      "control": "「繞外框描周長」動畫按鈕＋「面積 / 周長」視角切換"
+    },
+    {
+      "id": "M15",
+      "cat": "幾何面積",
+      "label": "柱體與長方體的體積、表面積怎麼拆展開圖？",
+      "visual": "立體各面展開與顏色配對面積計算圖",
+      "note": "畫出等角立體圖與展開面配對圖，用相同顏色標出一樣大的對面，避免漏算或重算。",
+      "primitives": "左側等角斜投影立體 SVG＋右側 2D 十字展開圖（成對面用同色系：上下藍、前後橘、左右綠）",
+      "motion": "點擊任一顏色配對鈕，立體圖與展開圖對應的 2 個面同步發亮強調",
+      "dualSync": "列示 3 組配對面清單 `(長×寬 + 長×高 + 寬×高) × 2` 與體積 `底面積 × 高` 對比",
+      "trap": "表面積漏乘 2 或把體積單位與面積單位混寫（cm² vs cm³）",
+      "control": "點擊三對顏色按鈕配對檢查＋「展開/摺合」模式切換"
+    },
+    {
+      "id": "M16",
+      "cat": "幾何面積",
+      "label": "量角器角度、三角形內角和怎麼看才不會讀反？",
+      "visual": "三角形三角撕下拼成 180° 平角的動畫",
+      "note": "角度題標註內外圈刻度判讀（銳角＜90°、鈍角＞90°），或演示三角拼成直線平角。",
+      "primitives": "精準座標量角器半圓 SVG（標出 0°/90°/180°）或帶獨立頂點扇形角標記的三角形",
+      "motion": "三個彩色角扇形分別透過 rotate + translate 平滑飛向同一點並排成一直線 180°",
+      "dualSync": "即時標記角度屬性徽章（銳角/直角/鈍角）與 `180° − 已知兩角` 算式",
+      "trap": "用量角器時看錯內外圈刻度（把 50° 銳角誤讀成 130°）",
+      "control": "「撕下三角拼平角」動畫按鈕或「角度拖曳滑桿」"
+    },
+    {
+      "id": "M17",
+      "cat": "數論單位",
+      "label": "公因數、公倍數應用題，到底該找哪一個？",
+      "visual": "分割正方形磁磚（因數）vs 兩組跳格重合（倍數）",
+      "note": "先問是在『越分越小（找因數）』還是『越來越大等重合（找倍數）』，並用視覺格子呈現。",
+      "primitives": "雙模式 SVG：大矩形網格切小正方形（因數） vs 雙色跳格數線標記重合點（倍數）",
+      "motion": "依序畫出分割線確認能否整除無餘數，或兩色跳格點同時往右前進並在公倍數閃爍重合",
+      "dualSync": "對照題目關鍵詞高亮：『平分/裁切/最大 → 最大公因數』vs『同時/再遇/最小 → 最小公倍數』",
+      "trap": "搞反 GCD 與 LCM，或題目求『最少需要幾片磁磚』卻只停在邊長沒算片數",
+      "control": "「越分越小 vs 越來越大」判斷鈕＋邊長／間隔驗證滑桿"
+    },
+    {
+      "id": "M18",
+      "cat": "數論單位",
+      "label": "面積／體積／時間單位換算（要乘 100 還是 1000？）",
+      "visual": "1 公尺方格放大拆成 100×100 公分方格示意",
+      "note": "用正方形（2D）或立方體（3D）縮放比喻，解釋為何邊長差 100 倍時面積會差 100×100 倍。",
+      "primitives": "1D 長度條 / 2D 10×10 網格示範方塊 / 3D 分層小立方塊對比（註明真實比例示意）",
+      "motion": "從 1 條線展開成寬×長方格，再向上複製層數變立體，依序點亮倍數進率",
+      "dualSync": "單位換算階梯表：×100 (長度) → ×10000 (面積) → ×1000000 (體積)",
+      "trap": "面積換算直接只乘 100，或把『1.5 小時』誤讀成 1 小時 50 分",
+      "control": "切換「1D 長度 / 2D 面積 / 3D 體積」維度按鈕"
+    },
+    {
+      "id": "M19",
+      "cat": "數論單位",
+      "label": "四則運算哪裡可以先算？括號拆掉要變號嗎？",
+      "visual": "運算樹狀優先順序高亮動畫（括號→乘除→加減）",
+      "note": "用階層高亮把算式拆解出『第一波先算』和『第二波再算』，每完成一步就折疊成一個數值。",
+      "primitives": "HTML/SVG 卡片式算式樹（每個運算優先級加底線弧橋與序號徽章 ①②③）",
+      "motion": "點擊『執行這一步』後，括號或乘除區亮起縮合成單一結果數字方塊再落回算式",
+      "dualSync": "上方原始算式保留不消失，下方逐行縮短對齊等號（垂直遞等式）",
+      "trap": "由左到右硬算忘記先乘除，或括號前有減號去括號時漏變號",
+      "control": "點擊你覺得「要先算的那一組」區塊來推進解題"
+    },
+    {
+      "id": "M20",
+      "cat": "數論單位",
+      "label": "怎麼快速檢查我的算式跟合理性有沒有寫錯？",
+      "visual": "估算數線檢驗與反向驗算流程動畫",
+      "note": "先帶學生把數字取概數估算答案大致範圍，標在數線上確認最終計算結果是否合理。",
+      "primitives": "水平合理範圍數線（綠色估算區間帶）＋精算落點標記針＋反向驗算流程卡",
+      "motion": "精算落點針滑落數線：若在綠帶內顯示綠色打勾，超出範圍則亮紅提示重新檢查",
+      "dualSync": "並列展示『概數估算範圍』與『答案代入原題反向檢查（商×除數＋餘數）』",
+      "trap": "小數點位錯十倍或計算失誤卻完全沒有常識量感檢查",
+      "control": "拖曳數線「估算區間」並按下「檢查我的答案合理嗎？」"
+    }
+  ],
+  "junior": [
+    {
+      "id": "J01",
+      "cat": "代數方程",
+      "label": "負數、去括號變號與數線加減怎麼不搞混？",
+      "visual": "數線移動方向向量箭頭與正負符號卡片翻面動畫",
+      "note": "用面向正方向前進／後退，或紅藍符號抵消卡片動畫，展示減負數為什麼等於加正數。",
+      "primitives": "含負半軸與 0 點的對稱數線 SVG（−10～10）＋可翻轉的紅(−)/藍(+)正負抵消圓片",
+      "motion": "成對正負圓片滑向彼此並 opacity:0 抵消消失；數線箭頭翻轉 180° 示範『負負得正』",
+      "dualSync": "符號卡片剩餘數量與下方去括號後算式即時同步",
+      "trap": "去括號時 −(a − b) 只變了第一項忘了把 −b 變 +b",
+      "control": "「一步步消掉成對 (+/−)」或「翻轉方向箭頭」按鈕"
+    },
+    {
+      "id": "J02",
+      "cat": "代數方程",
+      "label": "一元一次方程式「移項變號」的原理是什麼？",
+      "visual": "動態等臂天平（兩邊同時增減相同砝碼）動畫",
+      "note": "繪製動態等臂天平，演示每一步都是左右兩盤同步加減乘除相同數值以保持水平平衡。",
+      "primitives": "drawBalance(leftItems, rightItems, tiltDeg) SVG 支點三角、可旋轉橫樑與 x/常數砝碼塊",
+      "motion": "單側操作會即時傾斜警示；左右同時加減相同砝碼後橫樑平滑轉回 0° 水平",
+      "dualSync": "天平下方同步對齊顯示代數方程式每一步等量公理演變",
+      "trap": "移項忘了變號，或係數移項（乘除）與常數移項（加減）搞混",
+      "control": "「兩邊同 −」「兩邊同 +」「兩邊同 ÷」操作按鈕"
+    },
+    {
+      "id": "J03",
+      "cat": "代數方程",
+      "label": "文字應用題不會設 x，幫我找等量關係",
+      "visual": "關鍵句子轉代數式積木＋等號兩端平衡圖",
+      "note": "先決定設誰為 x 最簡單，用色塊把題目句子一對一翻譯成含 x 的左右兩條表達式。",
+      "primitives": "左右雙欄『白話句子卡 → 代數積木塊』映射圖，中間放置大等號天平徽章",
+      "motion": "點選某一句條件後，該句飛入對應槽位並翻面變成代數式（如『多 5』→ `+ 5`）",
+      "dualSync": "底部即時組裝出完整方程式並驗證代入解是否合乎題意限制",
+      "trap": "列出等號兩邊其實表達不同單位，或求出 x 後忘記題目問的是『另一個量』",
+      "control": "選擇『要設誰為 x？』切換對應列式難易度比較"
+    },
+    {
+      "id": "J04",
+      "cat": "代數方程",
+      "label": "不等式乘除負數，為什麼開口要反過來？",
+      "visual": "數線上兩點乘以 (-1) 後繞 0 點鏡射翻轉動畫",
+      "note": "用具體數字（例如 2 < 5）畫在數線上，演示兩點同時乘以 −1 後左右對調的鏡射動畫。",
+      "primitives": "對稱數線（中心 0 點畫垂直鏡像虛線）＋A/B 兩點座標標記與大小箭頭",
+      "motion": "按下『兩邊 ×(−1)』時，兩點沿半圓弧繞 0 點對調鏡射，中間 `<` 符號同步翻轉成 `>`",
+      "dualSync": "解區間同時以空心圓（不含）或實心圓（含）搭配向左／向右彩色射線呈現",
+      "trap": "移項（加減負數）誤把不等號翻轉，或兩邊同除負數卻忘記翻轉",
+      "control": "「× (−1) 鏡射演示」與「空心/實心端點」切換按鈕"
+    },
+    {
+      "id": "J05",
+      "cat": "代數方程",
+      "label": "二元一次聯立方程式（代入／加減消去）怎麼選？",
+      "visual": "未知數係數對齊變色與消去歸零動畫",
+      "note": "畫出對齊的係數框架，觀察哪一個未知數較容易消掉，並用動畫演繹整行相減抵消過程。",
+      "primitives": "固定對齊網格（x 項欄 / y 項欄 / ＝ / 常數欄）＋倍數乘框徽章",
+      "motion": "選定消去目標後兩式係數同步放大變色，相減時同係數項抵消閃爍變『0』淡出",
+      "dualSync": "旁側同步顯示雙直線交點示意（選用）驗證 (x, y) 唯一解",
+      "trap": "整式乘倍數時漏乘常數項，或相減時負負得正變號錯誤",
+      "control": "選擇「先消去 x」或「先消去 y」比較步驟數"
+    },
+    {
+      "id": "J06",
+      "cat": "代數方程",
+      "label": "乘法公式與因式分解（十字交乘）怎麼用圖形看？",
+      "visual": "邊長 (a+b) 正方形拼塊與矩形長寬配對面積圖",
+      "note": "用幾何面積方塊展開 (a+b)²、a²−b² 或十字交乘矩形拼圖，並高亮各項對應的面積區塊。",
+      "primitives": "參數化矩形分割 SVG（a² 大方塊、ab 長條、b² 小方塊），寬高隨滑桿比例縮放",
+      "motion": "點擊『展開／拼回』將四塊拼圖平滑分離並標出各塊面積再合併成總面積",
+      "dualSync": "圖塊面積色彩與展開公式每一項完全同色綁定（藍 a² + 黃 2ab + 綠 b²）",
+      "trap": "誤寫 (a+b)² = a² + b² 漏掉中間交叉項 2ab",
+      "control": "拖曳 a、b 長度滑桿即時觀察各色塊面積比例"
+    },
+    {
+      "id": "J07",
+      "cat": "函數坐標",
+      "label": "直線方程式 y = ax + b 的斜率與截距怎麼動？",
+      "visual": "可拖曳 a、b 滑桿即時繪製的直角坐標平面",
+      "note": "建立含格線的精準坐標系與 a、b 滑桿，改變數字觀察直線傾斜方向與 y 軸交點移動。",
+      "primitives": "drawCoordPlane(xRange,yRange) 精準網格線、粗軸箭頭、原點、截距點與 `<line>` 直線",
+      "motion": "拖曳滑桿即時重繪直線，標註『右移 1 格 → 上/下 a 格』直角三角形階梯",
+      "dualSync": "即時顯示當前方程式 y = ax + b、斜率正負方向提示與 x/y 兩軸截距坐標",
+      "trap": "混淆 x 截距與 y 截距，或搞反斜率正負的傾斜方向",
+      "control": "a（斜率）與 b（截距）雙滑桿＋「顯示階梯直角三角形」開關"
+    },
+    {
+      "id": "J08",
+      "cat": "函數坐標",
+      "label": "二次函數 y = a(x−h)² + k 的開口與頂點怎麼變？",
+      "visual": "附 a, h, k 三滑桿與頂點／對稱軸標記的拋物線圖",
+      "note": "用精準坐標平面與滑桿演示開口大小方向、對稱軸 x=h 以及頂點 (h,k) 的平移軌跡。",
+      "primitives": "精準坐標平面＋以 40+ 個採樣點動態計算 `<polyline>` 繪製拋物線、對稱軸虛線與頂點紅點",
+      "motion": "拖曳 a/h/k 滑桿流暢即時變形，保留淡灰色基準曲線 y = x² 方便對比平移",
+      "dualSync": "同步標示開口方向、最大/最小值提示與頂點式文字 `(x − h)` 變號高亮",
+      "trap": "把頂點式 y = (x − 3)² + 2 的頂點 x 坐標誤判為 −3",
+      "control": "a、h、k 三組滑桿＋「重置為母函數 y=x²」按鈕"
+    },
+    {
+      "id": "J09",
+      "cat": "函數坐標",
+      "label": "函數圖形跟 x 軸交點、判別式 b²−4ac 有什麼關係？",
+      "visual": "上下平移拋物線即時切換 2 / 1 / 0 個交點動畫",
+      "note": "透過垂直平移滑桿讓拋物線切過 x 軸，即時顯示對應交點個數高亮與判別式正負號變化。",
+      "primitives": "坐標系＋動態拋物線＋x 軸發光交點圓圈（依據 D=b²−4ac 即時算 2 / 1 / 0 顆）",
+      "motion": "滑動常數項 c（或頂點 k）讓拋物線穿過／相切／離開 x 軸並改變交點徽章顏色",
+      "dualSync": "同步顯示判別式 D 數值變化：D > 0 (兩交點) / D = 0 (相切一點) / D < 0 (無交點)",
+      "trap": "以為 D < 0 就代表沒有拋物線圖形，混淆『函數圖形存在』與『與 x 軸無交點』",
+      "control": "「垂直平移」滑桿＋三個快跳鈕：「2 交點 / 相切 / 無交點」"
+    },
+    {
+      "id": "J10",
+      "cat": "函數坐標",
+      "label": "數列與級數（等差／等比）規律怎麼推導求和？",
+      "visual": "倒置階梯方塊拼成矩形的梯形求和動畫",
+      "note": "用等差方塊柱狀圖複製倒置拼成矩形，直觀推導 (首項 + 末項) × 項數 ÷ 2 的意義。",
+      "primitives": "參數化柱狀方塊階梯 SVG（藍＝原級數，淡橘＝複製倒置 180° 的鏡像級數）",
+      "motion": "點擊『複製翻轉拼合』讓倒置階梯飛落嵌合成完全填滿的矩陣（每列長度均等於 首＋末）",
+      "dualSync": "同步高亮：矩形高＝項數 n、寬＝首項＋末項，最後說明為何除以 2",
+      "trap": "計算項數時忘記 `+1`（例：第 3 項到第 10 項誤算成 7 項而非 8 項）",
+      "control": "「複製倒置拼矩形」動畫按鈕＋「調整項數 n」滑桿"
+    },
+    {
+      "id": "J11",
+      "cat": "幾何證明",
+      "label": "這題想不到要畫哪條輔助線，逐步提示我",
+      "visual": "分階段逐步亮起的虛線輔助線幾何圖",
+      "note": "不要一次畫出所有線條！等回答引導問題後，再讓對應的關鍵輔助線用虛線動畫描繪出來。",
+      "primitives": "精準頂點字典 `const P = {A:[x,y], ...}` 生成多邊形，輔助線獨立為虛線 `<line>` 圖層",
+      "motion": "透過 stroke-dashoffset 逐條繪出輔助線，每條解鎖後標記對應直角/平行/等長記號",
+      "dualSync": "右側同步解鎖該輔助線『為何要這樣畫』的解題關鍵理由卡",
+      "trap": "死記某題輔助線畫法，沒先觀察題目缺了哪個幾何條件（高、平行、半徑或中點）",
+      "control": "「給一點輔助線提示（逐步解鎖 1/2/3）」按鈕"
+    },
+    {
+      "id": "J12",
+      "cat": "幾何證明",
+      "label": "平行線截角（同位、內錯、同旁內角）找哪一對？",
+      "visual": "高亮 F 字、Z 字、C 字字母軌跡的平行線圖",
+      "note": "在平行線截線圖上逐一閃爍疊加 F（同位）、Z（內錯）、C（同旁內角）線段幫助辨識。",
+      "primitives": "雙平行線（附平行雙箭頭記號）＋斜截線＋獨立粗線 `<path>` 疊層表示 F / Z / C 軌跡",
+      "motion": "切換按鈕時以發光粗線描繪對應字母輪廓並填滿目標角扇形弧",
+      "dualSync": "同步提示關係：F/Z 角度相等、C 角互補相加為 180°",
+      "trap": "看到圖中有截線沒先確認『兩線是否真的平行』就套用相等",
+      "control": "三模式切換鈕：「F 同位角」「Z 內錯角」「C 同旁內角」"
+    },
+    {
+      "id": "J13",
+      "cat": "幾何證明",
+      "label": "三角形全等（SSS/SAS/ASA/AAS/RHS）怎麼對應？",
+      "visual": "三角形平移／旋轉／翻轉剛體疊合驗證動畫",
+      "note": "以動畫移動並旋轉其中一個三角形疊到另一個上，並依序標記相等的邊與夾角符號。",
+      "primitives": "兩組頂點精準計算的三角形 `<polygon>`（附刻度邊符號＋角度圓弧記號）",
+      "motion": "CSS/SVG transform 組合平移＋旋轉／翻轉，讓第二個三角形平滑滑入與第一個完全重疊",
+      "dualSync": "依序亮起三個條件標籤（例：S → A 夾角 → S），驗證是否為合法全等判別",
+      "trap": "誤把 SSA（兩邊與非夾角）或 AAA 當成全等判別條件",
+      "control": "「疊合驗證動畫」與「翻面鏡射」按鈕"
+    },
+    {
+      "id": "J14",
+      "cat": "幾何證明",
+      "label": "三角形相似與比例線段（平行截比例）怎麼看？",
+      "visual": "可滑動縮放疊合的相似三角形與對應邊變色圖",
+      "note": "用縮放滑桿或同色對應邊線條標記，把大、小兩個重疊的三角形拆開並排比較邊長比。",
+      "primitives": "可分離的大△與小△（對應邊同色：底綠、左藍、右橘，對應等角同弧數）",
+      "motion": "拖曳分離／縮放滑桿，小三角形從重疊位置平滑移至旁邊並放大至與大三角形同比例",
+      "dualSync": "同步計算並顯示三組對應邊比例式與面積比＝邊長平方比",
+      "trap": "重疊圖形中把『一段截邊』誤當成『完整大三角形的邊』列比例式",
+      "control": "「拆開並排對比」按鈕＋「縮放倍率 k」滑桿"
+    },
+    {
+      "id": "J15",
+      "cat": "幾何證明",
+      "label": "畢氏定理（勾股定理）斜邊與直角邊怎麼判讀？",
+      "visual": "三邊外接正方形面積填滿驗證動畫＋斜邊高亮",
+      "note": "先讓學生在圖中點出直角正對的『斜邊』，再用三邊正方形色塊面積相等的視覺輔助計算。",
+      "primitives": "精準直角三角形＋外接三正方形（使用向量旋轉/法向量公式精準貼合三邊，不歪斜）",
+      "motion": "先閃爍直角符號指向正對斜邊，再將兩股正方形色塊淡入並提示總面積等於斜邊正方形",
+      "dualSync": "即時呈現 a² + b² = c²，明確標出求『斜邊(加)』vs 求『股(減)』",
+      "trap": "不管三角形怎麼擺放，無腦把兩個已知數相加（求股長時沒用斜邊平方減股平方）",
+      "control": "點擊選出斜邊按鈕＋切換「求斜邊 / 求一股」演示"
+    },
+    {
+      "id": "J16",
+      "cat": "幾何證明",
+      "label": "圓心角、圓周角、弦切角與切線怎麼找同一條弧？",
+      "visual": "用發光色弧高亮所對圓弧並連線至角頂點的圓形圖",
+      "note": "先高亮題目中那條關鍵『圓弧』，再由弧的兩端點拉出虛線分別連到圓心或圓周角頂點對比度數。",
+      "primitives": "圓 SVG（圓心標 O、精準極座標定位圓上各點）＋可高亮的粗弧 `<path>` 與角度弧標記",
+      "motion": "點擊『追蹤同弧』由弧端點延伸兩組虛線射線分別至圓心與圓周頂點，展示 2 倍關係",
+      "dualSync": "即時顯示角度數值對比：`圓心角 ＝ 弧度數 ＝ 2 × 圓周角`",
+      "trap": "找錯該角實際『夾住』的是優弧還是劣弧",
+      "control": "可拖曳「圓周角頂點位置滑桿」觀察度數不變"
+    },
+    {
+      "id": "J17",
+      "cat": "進階綜合",
+      "label": "三角形三心（外心、內心、重心）性質容易混",
+      "visual": "可切換顯示外接圓／內切圓／中線比例 2:1 的圖形",
+      "note": "透過按鈕切換外心（到頂點等距）、內心（到邊等距）、重心（中線 2:1）的動態輔助線與圓形。",
+      "primitives": "精準座標三角形（支援數學公式算出外心/內心/重心坐標與對應外接圓／內切圓半徑）",
+      "motion": "切換三心按鈕時平滑淡出前組輔助線，描繪新線條（中垂線/角平分線/中線）與圓弧",
+      "dualSync": "對照表即時亮起：誰交點？到哪等距？直角三角形特例位置？",
+      "trap": "混淆外心（到三頂點等距）與內心（到三邊等距），或重心 2:1 方向寫反",
+      "control": "三顆並排切換按鈕：「外心」「內心」「重心」"
+    },
+    {
+      "id": "J18",
+      "cat": "進階綜合",
+      "label": "立體幾何展開圖、表面積與兩點最短路徑",
+      "visual": "立體側面展開為平面矩形並連接直線的動畫",
+      "note": "求立體表面兩點最短距離時，演示將相關兩個面攤平展開成同一平面後畫直線連起。",
+      "primitives": "左側立體示意圖（含折線表面路徑）＋右側攤平 2D 展開矩形（兩點直線段標示直角股）",
+      "motion": "按『攤平展開』時曲面/折面轉平並以 stroke-dashoffset 畫出最短直線斜邊",
+      "dualSync": "對應邊標上已知長寬並銜接畢氏定理算式求解直線距離",
+      "trap": "直接把長寬相加走折線，忘了『兩點之間直線最短』且要考慮不同展開組合",
+      "control": "「立體 ⇄ 展開攤平」切換鈕＋「比較展開方向 A/B」"
+    },
+    {
+      "id": "J19",
+      "cat": "進階綜合",
+      "label": "機率與統計（樹狀圖、盒狀圖四分位距）怎麼讀？",
+      "visual": "逐步分枝的樹狀圖／標註 Q1, Q2, Q3 的盒狀圖動畫",
+      "note": "機率題逐步展開樹狀圖並標記符合條件的路徑；統計題高亮排序後的關鍵百分位區間。",
+      "primitives": "機率：階層等距樹狀分枝 `<line>`＋葉節點結果；統計：精準數線刻度上的盒狀圖箱體",
+      "motion": "樹狀圖逐層向右伸展，符合事件路徑亮綠色發光；盒狀圖分段閃爍每段 25% 區塊",
+      "dualSync": "統計圖標明 Q1/Q2/Q3 與『箱子寬度＝IQR (Q3−Q1)』，機率圖計算分子/總分枝數",
+      "trap": "看到盒狀圖『箱子比較寬』誤以為資料筆數比較多（每段都是 25%）",
+      "control": "條件篩選勾選盒（即時亮起符合條件路徑/區間）"
+    },
+    {
+      "id": "J20",
+      "cat": "進階綜合",
+      "label": "幫我拆解這題跨單元的綜合素養題／會考題",
+      "visual": "多條件關係流程圖＋逐步解鎖資訊卡",
+      "note": "先把長段文字精簡成『已知條件清單』，拆成 3～4 個子關卡由淺入深逐關提示突破。",
+      "primitives": "上方資訊卡片矩陣（已知 / 隱藏條件 / 目標）＋下方 SVG 依題型動態選配的子圖形畫布",
+      "motion": "每通關一個子任務，流程圖節點亮綠打勾並解鎖箭頭連線至下一步核心模型",
+      "dualSync": "將長題幹去雜訊精簡成關鍵條列，再串聯各單元幾何或代數式",
+      "trap": "看到長題目慌張放棄，漏看角落隱藏限制條件（例如整數解、範圍限制、單位換算）",
+      "control": "「過濾干擾文字」開關＋分關卡逐步解鎖面板"
+    }
+  ],
+  "high": [
+    {
+      "id": "H01",
+      "cat": "函數指對",
+      "label": "多項式圖形、餘式定理與勘根定理怎麼看？",
+      "visual": "含零點標記、區間正負號帶與轉折點的高次函數坐標圖",
+      "note": "用精準採樣繪製多項式曲線，在 x 軸下方標示各區間正負號 (+/−)，並用異號端點高亮勘根區間。",
+      "primitives": "drawCoordPlane + 80 點 `<polyline>` 曲線＋x 軸實心零點圓＋區間正負色條帶",
+      "motion": "依序亮起 f(a) 與 f(b) 垂直線段並比對異號（紅負藍正），動畫閃爍曲線必穿過 x 軸的交點",
+      "dualSync": "移動區間滑桿 [a, b] 時同步更新 f(a)、f(b) 乘積正負號與『是否有實根』判定徽章",
+      "trap": "f(a)f(b) > 0 誤以為『一定沒有實根』（可能穿過偶數次或相切）",
+      "control": "「區間端點 a / b 滑桿」＋「切換偶次/奇次重根對比」按鈕"
+    },
+    {
+      "id": "H02",
+      "cat": "函數指對",
+      "label": "指數 y=aˣ 與對數 y=logₐx 的圖形和底數怎麼動？",
+      "visual": "對稱於 y=x 虛線的指對數雙曲線與底數 a 滑桿",
+      "note": "在同一坐標平面同時畫出指數曲線、對數曲線與 y=x 鏡射對稱軸，觀察 a>1 與 0<a<1 的翻轉。",
+      "primitives": "雙曲線 `<polyline>`（藍＝指數、橘＝對數）＋對角虛線 y=x＋固定必經點 (0,1) 與 (1,0)",
+      "motion": "拖曳底數 a 滑桿即時連續變形，點擊『鏡射對摺』讓兩點 (p,q) 與 (q,p) 沿 y=x 垂直線互換",
+      "dualSync": "同步顯示漸近線（y=0 vs x=0）、遞增/遞減狀態與兩曲線交點個數提示",
+      "trap": "忽略底數 0 < a < 1 時函數變成嚴格遞減，比較大小沒跟著變號",
+      "control": "底數 a 滑桿（0.2～4，避開 1）＋「顯示 y=x 對稱連線」開關"
+    },
+    {
+      "id": "H03",
+      "cat": "函數指對",
+      "label": "對數律、換底公式與指對數不等式（忘記真數>0）",
+      "visual": "數線定義域交集疊合圖（真數條件綠帶∩不等式紅帶）",
+      "note": "把『原本真數 > 0』與『解出的不等式範圍』畫在上下雙軌數線上取重疊交集，杜絕增根漏檢。",
+      "primitives": "雙軌數線 SVG（上軌＝真數定義域綠射線、中軌＝不等式解橘射線、下軌＝最終交集粗藍帶）",
+      "motion": "答對展開對數後，兩條射線同時向中間滑動取交集，被切除的無效區段淡紅打叉",
+      "dualSync": "對數拆分／合併公式卡片與數線合法區間端點（空心/實心）即時同步",
+      "trap": "直接把對數合併或消去底數求解，卻忘記檢查『所有原題真數 > 0 且底數 > 0, ≠1』",
+      "control": "「套用定義域過濾」開關＋步驟式公式對照卡"
+    },
+    {
+      "id": "H04",
+      "cat": "函數指對",
+      "label": "絕對值方程式／不等式與分段函數怎麼看距離？",
+      "visual": "數線兩點距離標尺＋V/U 型摺線函數同步圖",
+      "note": "用數線上的點到點距離 |x−a| 與上方摺線函數 y = |x−a| + |x−b| 同步對照，找出最低區間與尖點。",
+      "primitives": "上下連動雙畫布：上為直角坐標分段摺線 SVG、下為可拖曳動點 x 的距離標尺數線",
+      "motion": "拖曳動點 x 時，左右兩條距離彈簧線即時伸縮並加總，對應坐標點同步沿著摺線軌跡滑行",
+      "dualSync": "同步標示分段去絕對值區間（x<a / a≤x≤b / x>b）與斜率變化",
+      "trap": "多個絕對值相加求最小值時，以為只代入其中一點卻忽略平底整段區間都是最小值",
+      "control": "可拖曳「動點 x 滑桿」＋水平截線 y=k 求交點個數"
+    },
+    {
+      "id": "H05",
+      "cat": "函數指對",
+      "label": "遞迴數列、數學歸納法與 Σ 級數求和怎麼拆？",
+      "visual": "逐項骨牌／遞迴階梯長條圖與相消項連線動畫",
+      "note": "遞迴題演示『前項 → 後項』滾動生成，分式相消（裂項）或歸納法則用成對抵消或骨牌推倒呈現。",
+      "primitives": "階梯長條序列或等寬 Σ 項卡片矩陣（正項藍底、負項橘底、對角相消虛線）",
+      "motion": "點擊『開始相消』讓中間一正一負成對淡出歸零，只留下頭尾保留項發亮",
+      "dualSync": "左側數列項數 n 變化同步更新右方通項公式 aₙ 與部分和 Sₙ 數值",
+      "trap": "數學歸納法只驗算 n=1 或忘了明確寫出『假設 n=k 成立』推導至 n=k+1 的關鍵步驟；Σ 起始指標非 1 時套錯公式",
+      "control": "「推進下一項 / 骨牌示範」按鈕＋「項數 n 滑桿」"
+    },
+    {
+      "id": "H06",
+      "cat": "三角函數",
+      "label": "單位圓上的廣義角、弧度與三角函數正負怎麼判？",
+      "visual": "單位圓投影連動正弦／餘弦線段與象限 ASTC 四色圖",
+      "note": "用單位圓半徑 r=1 旋轉掃角，即時投影出 sin(y 紅) 與 cos(x 藍) 垂直線段與正負符號。",
+      "primitives": "drawUnitCircle(cx,cy,r,thetaDeg) 含四象限底色淡標、動點 P(cosθ,sinθ)、垂足與有號線段",
+      "motion": "拖曳角度滑桿 θ（0°～360°）時終邊平滑旋轉，參考角直角三角形與 sin/cos 長度即時伸縮",
+      "dualSync": "圓內座標 (cosθ, sinθ) 與右側角度/弧度轉換徽章、象限正負（CAST）同步高亮",
+      "trap": "負角或超過 180° 轉參考角時正負號判錯，或混淆度度量 180° 與弳度量 π",
+      "control": "角度 θ 滑桿（0°～360°）＋「顯示度／弧度切換」按鈕"
+    },
+    {
+      "id": "H07",
+      "cat": "三角函數",
+      "label": "三角函數圖形 y = A sin(B(x−C)) + D 怎麼伸縮平移？",
+      "visual": "單位圓同步展開的波形曲線與 A/B/C/D 四參數滑桿",
+      "note": "保留淡灰色母曲線 y = sin(x) 當對照基準，拖曳參數即時觀察振幅、週期、左右平移與中心軸變化。",
+      "primitives": "含 π 刻度坐標軸＋母曲線淡灰 `<polyline>`＋主曲線粗線＋垂直振幅箭頭與單週期括號",
+      "motion": "參數改變時曲線流暢變形，點擊『標示一週期』以 stroke-dashoffset 描繪區間 2π/|B|",
+      "dualSync": "即時計算並顯示週期 T=2π/|B|、振幅 |A|、最大值 D+|A| 與最小值 D−|A|",
+      "trap": "寫成 y = sin(2x − π/3) 時未先提出係數 2，誤以為向右平移 π/3 而非 π/6",
+      "control": "A（振幅）、B（頻率）、C（平移）、D（鉛直移）滑桿＋重置鈕"
+    },
+    {
+      "id": "H08",
+      "cat": "三角函數",
+      "label": "正弦定理、餘弦定理與 SSA 兩解怎麼不漏解？",
+      "visual": "圓規掃弧動態三角形（交底邊 0 / 1 / 2 個點）",
+      "note": "針對給定兩邊與非夾角 (a, b, ∠A) 的題型，用圓規畫出以 C 為圓心、半徑 a 的圓弧觀察與底邊交點數。",
+      "primitives": "精準頂點三角形＋已知角 ∠A 射線＋以頂點為圓心、邊長 a 為半徑的橘色虛線圓弧",
+      "motion": "拖曳邊長 a 滑桿讓圓弧半徑變長變短，即時出現『無解 / 直角 1 解 / 銳鈍 2 解 / 唯一 1 解』",
+      "dualSync": "上方顯示正弦/餘弦定理公式與對邊對角同色高亮，下方標出高 h = b sinA 比對",
+      "trap": "用正弦定理求角度時只取銳角解，漏掉互補的鈍角解 (180° − θ) 是否仍合法",
+      "control": "邊長 a 滑桿＋「切換銳角解 / 鈍角解」按鈕"
+    },
+    {
+      "id": "H09",
+      "cat": "三角函數",
+      "label": "和差角、二倍角與疊合 a sin x + b cos x 求極值",
+      "visual": "直角三角形合成向量 (a, b) 與相位角 φ 連動波形",
+      "note": "把疊合係數 (a, b) 畫成直角坐標上的向量，讓學生看懂振幅 √(a²+b²) 與平移角 φ 的幾何來源。",
+      "primitives": "左側係數向量三角形 (a,b,R)＋右側疊合前後波形對比圖（附定義域截斷區間帶）",
+      "motion": "調整 x 範圍限制 [α, β] 時，波形合法段高亮描粗並即時移動紅點指出範圍內真正最大/最小值",
+      "dualSync": "同步對照代數式 R sin(x+φ) 與圖形波峰／波谷／端點代入值比較表",
+      "trap": "題目限定 x 區間時，仍無腦回答最大值為 +√(a²+b²)，忘記確認波峰是否在區間內",
+      "control": "係數 a、b 滑桿＋「限定 x 區間邊界」開關"
+    },
+    {
+      "id": "H10",
+      "cat": "向量矩陣",
+      "label": "平面／空間向量線性組合與分點公式怎麼看斜網格？",
+      "visual": "雙基底向量平行四邊形斜網格與係數 (r, s) 滑桿",
+      "note": "將目標向量分解成 r·u + s·v，並以平行四邊形法則動態延伸斜格線標出位置。",
+      "primitives": "向量箭頭 `<line marker-end>`＋由基底 u、v 生成的斜座標平行格線＋係數邊界區",
+      "motion": "拖曳 r、s 滑桿時目標點沿斜網格即時移動，切換『三角形法／平行四邊形法』動畫對比",
+      "dualSync": "同步高亮終點落在△內部／邊上／延長線時的係數條件（r+s=1, r≥0, s≥0）",
+      "trap": "套用分點公式 AP:PB = m:n 時，係數與對邊端點交叉對應寫反",
+      "control": "r、s 係數滑桿＋「顯示 r+s=1 共線區 / 內部區」開關"
+    },
+    {
+      "id": "H11",
+      "cat": "向量矩陣",
+      "label": "向量內積、夾角、正射影與柯西不等式怎麼視覺化？",
+      "visual": "垂直光束正射影陰影動畫＋夾角 θ 餘弦變色圖",
+      "note": "從向量 a 頂端垂直打光到向量 b 所在直線，直觀展示正射影長度與內積正負/垂直歸零瞬間。",
+      "primitives": "雙向量箭頭（藍 a、灰延長線與 b）＋垂直投影虛線＋橘色陰影粗線段（正射影）",
+      "motion": "拖曳夾角滑桿 θ（0°～180°）時陰影即時縮長變短，經過 90° 瞬間亮起直角符號與 a·b=0",
+      "dualSync": "即時更新 `a·b = |a||b|cosθ`、銳/直/鈍角徽章與投影公式向量值",
+      "trap": "求正射影誤除以 |a|² 而非目標方向 |b|²，或把『投影向量』和『投影長度（純量）』混淆",
+      "control": "夾角 θ 滑桿＋「顯示垂直投影光束」開關"
+    },
+    {
+      "id": "H12",
+      "cat": "向量矩陣",
+      "label": "空間平面、法向量、外積與點到平面距離怎麼畫？",
+      "visual": "等角投影 3D 平面薄片、垂直法向量箭頭與垂距投影",
+      "note": "在 2D 畫布使用精準斜/等角投影畫出空間平面與法向量 n=(a,b,c)，演示空間直線方向與平面關係。",
+      "primitives": "等角 3D 投影函式 proj3D(x,y,z) 繪製半透明平面平行四邊形、垂直法向量箭頭與垂足點",
+      "motion": "拖曳『觀察旋轉角』滑桿繞 z 軸旋轉立體視角，讓空間垂直關係與點面垂距清楚呈現",
+      "dualSync": "側欄同步標註方向向量/法向量關係：線面平行 → v·n = 0；兩面夾角 → 法向量夾角（取銳/補）",
+      "trap": "將兩直線的平行／垂直條件與『線和平面』搞反（誤以為線面垂直是 v·n=0）",
+      "control": "「旋轉 3D 視角」滑桿＋「顯示點到面垂足」按鈕"
+    },
+    {
+      "id": "H13",
+      "cat": "向量矩陣",
+      "label": "矩陣乘法、二階反矩陣與線性變換網格怎麼變形？",
+      "visual": "單位正方形與整片格線隨 2×2 矩陣即時線性變換動畫",
+      "note": "把矩陣的兩欄看成新基底 i'、j'，按下變換後整張網格平滑扭曲成平行四邊形，面積倍率即 |det|。",
+      "primitives": "基準淡灰網格＋可變形藍/橘網格線段＋高亮單位平行四邊形面積區塊（含 i' 紅、j' 綠）",
+      "motion": "點擊『套用變換』時以 0→1 插值動畫平滑轉換每個格點座標，det=0 時演示網格壓扁成一條線",
+      "dualSync": "同步顯示矩陣 A 數值、行列式 det(A)（有號面積倍率）與『反矩陣是否存在』判斷",
+      "trap": "誤以為矩陣乘法符合交換律（AB = BA），或旋轉／鏡射矩陣符號位置填反",
+      "control": "預設變換快選鈕（旋轉/鏡射/推移/伸縮）＋「變換進度 t 滑桿」"
+    },
+    {
+      "id": "H14",
+      "cat": "向量矩陣",
+      "label": "圓與直線切線、圓錐曲線（焦點／準線／離心率）",
+      "visual": "動態圓心距 d vs 半徑 r 切換，與焦點距離等式追蹤動畫",
+      "note": "圓線題即時比較圓心到直線距 d 與半徑 r；圓錐曲線用動點 P 連線標示 PF1+PF2=2a 或 |PF1−PF2|=2a。",
+      "primitives": "精準坐標圓/拋物線/橢圓/雙曲線 SVG＋焦點 F1,F2 紅點＋動點 P 兩條拉緊距離虛線",
+      "motion": "拖曳動點 P 滑桿沿曲線移動，即時計算 PF1 與 PF2 長度並驗證和／差／到準線距恆相等",
+      "dualSync": "底部即時顯示幾何定義等式與標準式參數關係（如橢圓 a²=b²+c² vs 雙曲線 c²=a²+b²）",
+      "trap": "橢圓與雙曲線的 a, b, c 大小關係公式記反，或忘記檢查圓心距離公式需先整理成一般式",
+      "control": "「動點 P 沿曲線滑桿」＋曲線類型切換鈕（圓／拋／橢／雙）"
+    },
+    {
+      "id": "H15",
+      "cat": "排組機統",
+      "label": "排列組合（P、C、重複組合 H、排容、分堆）怎麼選？",
+      "visual": "決策流程樹＋『隔板法』圓球與隔板互動排列動畫",
+      "note": "先透過『有順序？可重複？』二分流程圖鎖定工具；重複組合 H 用球＋隔板實際拖曳排開示範。",
+      "primitives": "上方 2 步判斷決策樹 SVG＋下方隔板法（O 球與 | 隔板槽位）或排容三集合交疊文氏圖",
+      "motion": "答對判斷分支後高亮路徑並動畫移入對應隔板組合或依層填色文氏圖交集扣減",
+      "dualSync": "視覺排列結果同步轉換為 C / H 算式與『先分堆再消序（÷k!）』步驟",
+      "trap": "相同物分給不同人誤用 C/P，或『均分給兩組未命名』忘記除以 2! 消序",
+      "control": "「是否有順序？」「可否重複？」切換判斷＋隔板點擊調整"
+    },
+    {
+      "id": "H16",
+      "cat": "排組機統",
+      "label": "條件機率、貝氏定理與獨立事件怎麼用面積圖看？",
+      "visual": "單位正方形面積分割圖（依 P(A)、P(B|A) 等比例切塊）",
+      "note": "把所有樣本空間畫成面積 1 的大正方形，直切條件 A、橫切事件 B，直觀看到縮小後的分母比例。",
+      "primitives": "單位正方形比例矩形分割圖（左欄 A、右欄 A'；各欄內依條件機率橫切 B 與 B' 並標面積）",
+      "motion": "點擊『已知 B 發生（鎖定分母）』時，非 B 區塊淡灰縮小，保留的 B 色塊平移並排計算比例",
+      "dualSync": "面積分子／分母區塊與貝氏公式 `P(A|B) = P(A∩B) / [P(A∩B)+P(A'∩B)]` 完全同色綁定",
+      "trap": "將條件機率 P(A|B) 與 P(B|A) 混淆（所謂檢驗陽性率與實際罹病率反轉陷阱）",
+      "control": "「切換：全部空間 / 已知 B 發生」聚焦按鈕＋先驗機率滑桿"
+    },
+    {
+      "id": "H17",
+      "cat": "排組機統",
+      "label": "期望值、標準差、二項分布與常態近似（68-95-99.7）",
+      "visual": "0～n 數線＋常態鐘形近似曲線＋μ±1σ/2σ/3σ 色帶",
+      "note": "精準算出 μ=np 與 σ=√(npq)，以四幕式動畫逐層展開中心 μ、標準差區間與經驗法則面積占比。",
+      "primitives": "參數化數線＋64 點高斯鐘形曲線 `<path>`＋區間填色陰影＋防重疊膠囊標籤（留白>=12px）",
+      "motion": "逐幕描繪 μ 中心線 → 展開 ±σ/±2σ/±3σ 括號 → 淡入對應機率面積色帶（68%/95%/99.7%）",
+      "dualSync": "標示區間端點對應 z 分數 `(x−μ)/σ` 與經驗法則查表，並註記近似值 vs 精確值差異",
+      "trap": "標準差公式誤用 √(np) 漏乘 (1−p)，或直接把經驗法則當成精確二項機率（提醒『最接近選項』）",
+      "control": "「四幕播放 / ±1σ, ±2σ, ±3σ 切換按鈕」與區間查詢滑桿"
+    },
+    {
+      "id": "H18",
+      "cat": "微積分素養",
+      "label": "極限概念、導數定義與割線逼近切線怎麼動？",
+      "visual": "可縮小 Δx（h）讓動點 Q 滑向定點 P 的割線→切線動畫",
+      "note": "在光滑曲線上固定 P(x₀, f(x₀))，拖曳 h→0 讓橘色割線平滑旋轉貼合綠色切線並觀察斜率收斂。",
+      "primitives": "坐標格線＋曲線 `<polyline>`＋定點 P、動點 Q、差商直角三角形（橫 h、豎 Δy）與延長割線",
+      "motion": "h 滑桿從 2 縮向 0.05 時三角形等比縮小，割線斜率數字連續逼近導數 f'(x₀)",
+      "dualSync": "上方同步更新差商 `[f(x₀+h)−f(x₀)] / h` 數值表與切線點斜式方程式",
+      "trap": "以為曲線在某點切線斜率為 0 就一定是極值點（如 y=x³ 在 x=0 為水平反曲點）",
+      "control": "「步長 h → 0 滑桿」＋「自動逼近切線」播放按鈕"
+    },
+    {
+      "id": "H19",
+      "cat": "微積分素養",
+      "label": "三次函數極值、反曲點與定積分求面積（黎曼和）",
+      "visual": "f(x) 與 f'(x) 上下對齊雙圖＋可調切割數 n 的黎曼矩形",
+      "note": "求極值題畫上下對齊的 f(x) 與 f'(x) 觀察變號；求面積題用滑桿把矩形從 n=4 切到 n=60 貼合曲線。",
+      "primitives": "上下連動函數圖（標記 f'=0 臨界點與 f''=0 反曲點）或等寬矩形面積陣列 `<rect>`",
+      "motion": "調整切割數 n 時矩形數量即時變密，面積誤差條隨 n 變大快速收斂至定積分值",
+      "dualSync": "即時並列『黎曼矩形總和』與『定積分精確值』，提醒 x 軸下方積分負號需加絕對值求面積",
+      "trap": "把『定積分值』直接當成『圍出區域總面積』，忘記分段扣除 x 軸下方的負值區域",
+      "control": "「切割份數 n 滑桿（4～60）」＋「切換：有號積分 / 幾何總面積」"
+    },
+    {
+      "id": "H20",
+      "cat": "微積分素養",
+      "label": "學測／分科跨單元素養題與多選題 (A)～(E) 逐項驗證",
+      "visual": "條件去雜訊資訊卡＋(A)～(E) 獨立驗證卡片矩陣",
+      "note": "先抽出長題幹的關鍵數學模型與定義域限制，再為每個選項建立專屬小圖形或反例驗證卡片。",
+      "primitives": "頂部『題幹摘要＋隱藏限制』雙欄卡＋下方 (A)～(E) 五格展開式驗證卡與核心 SVG 示意圖",
+      "motion": "逐一點擊 (A)～(E) 選項卡後才翻轉顯示對應圖形證據／反例並標記『✓正確 / ✗錯誤』",
+      "dualSync": "同步綁定選項所用的核心定理與檢查清單（定義域、等號成立條件、單位、正負號）",
+      "trap": "多選題未逐項尋找反例，靠直覺代 1 個特例符合就以為『恆正確』",
+      "control": "「逐項翻牌驗證 (A)～(E)」按鈕＋「先隱藏判定自己選」開關"
+    }
+  ]
+};
+
+
+    const SUBJECTS = {
+  "chinese": {
+    "name": "國語文",
+    "placeholder": "搜尋：字音字形、成語、文言文、修辭、閱讀、作文…",
+    "note": "💡 已切換至「國語文」Step by Step 引導模式：預設走純對話蘇格拉底提問，一次只問 1 步、不直接給正解。",
+    "items": [
+      {
+        "id": "C01",
+        "cat": "字詞成語",
+        "label": "字音字形、部首與形近字容易混淆",
+        "visual": "形近字對照表（部首／讀音／造詞）",
+        "note": "先用部首意義聯想區分字義，再用對比造詞確認正確用字。",
+        "trap": "只憑字形相似猜讀音，忽略形聲字與部首義的線索",
+        "control": "先猜部首意義再選正確字詞"
+      },
+      {
+        "id": "C02",
+        "cat": "字詞成語",
+        "label": "成語或詞語在句子裡的語意與褒貶辨析",
+        "visual": "語境線索高亮＋成語褒貶／對象分類表",
+        "note": "先圈出句子裡的情緒與上下文轉折，再判斷成語的適用對象與褒貶。",
+        "trap": "望文生義或誤用成語的褒貶色彩與主詞對象",
+        "control": "從語境找出正負情緒關鍵字"
+      },
+      {
+        "id": "C03",
+        "cat": "閱讀理解",
+        "label": "長文主旨、段落大意與文章結構拆解",
+        "visual": "段落關鍵句架構圖（總—分—總／因果／轉折）",
+        "note": "先逐段畫出首尾句與轉折詞，再合併判斷整篇文章真正要傳達的核心。",
+        "trap": "以偏概全，把其中一段的例子誤當成全文主旨",
+        "control": "逐段摘出 1 個關鍵詞"
+      },
+      {
+        "id": "C04",
+        "cat": "閱讀理解",
+        "label": "閱讀測驗選項除錯（找出題幹證據句）",
+        "visual": "「題幹證據句 ⇄ 選項 (A)~(E)」核對表",
+        "note": "要求每個選項都回到原文找對應句子，區分「原文明說」「過度推論」「偷換概念」。",
+        "trap": "憑個人常識覺得合理，卻沒發現原文根本沒這樣說",
+        "control": "逐項比對原文證據句"
+      },
+      {
+        "id": "C05",
+        "cat": "文言修辭",
+        "label": "文言文逐句翻譯、一詞多義與關鍵虛詞",
+        "visual": "古今對照逐句表（主詞省略補齊＋詞義）",
+        "note": "先補上文言文省略的主詞，再拆解「之、其、而、以、於」在句中的功能。",
+        "trap": "用現代白話意思直接套用古文單字（古今異義）",
+        "control": "先補主詞再逐詞翻譯"
+      },
+      {
+        "id": "C06",
+        "cat": "文言修辭",
+        "label": "修辭手法（譬喻／轉化／排比／映襯／雙關）判斷",
+        "visual": "關鍵句特徵標記表（連接詞＋效果說明）",
+        "note": "抓出句子的「喻詞／動作／重複結構」，對照每種修辭的判別條件。",
+        "trap": "混淆「譬喻（有本體與喻體）」和「擬人／轉化（賦予人動作情感）」",
+        "control": "判斷句子是比喻還是擬人化"
+      },
+      {
+        "id": "C07",
+        "cat": "寫作表達",
+        "label": "作文／短文審題、立意與分段大綱引導",
+        "visual": "四段式寫作架構圖（起→承→轉→合＋素材槽）",
+        "note": "先確認題目限制與核心動詞，再引導列出 1 個具體生活事例與首尾呼應句。",
+        "trap": "離題、只喊口號缺乏具體細節描寫",
+        "control": "逐步確認主題與段落重點"
+      }
+    ]
+  },
+  "english": {
+    "name": "英語文",
+    "placeholder": "搜尋：單字、時態、長難句、克漏字、閱讀、翻譯…",
+    "note": "💡 已切換至「英語文」Step by Step 引導模式：一次只帶你拆 1 個線索，不直接給翻譯或答案。",
+    "items": [
+      {
+        "id": "E01",
+        "cat": "字彙詞性",
+        "label": "單字片語辨析與空格「詞性」判斷",
+        "visual": "句子結構槽位圖（主詞／動詞／名詞／形容詞／副詞）",
+        "note": "先看空格前後的冠詞、介系詞或 be 動詞，鎖定需要什麼詞性再選字。",
+        "trap": "只背中文意思，沒檢查空格要填名詞、形容詞還是副詞",
+        "control": "先判斷空格前後詞性線索"
+      },
+      {
+        "id": "E02",
+        "cat": "文法句型",
+        "label": "時態（現在／過去／未來／完成式）與被動語態",
+        "visual": "英語時態時間軸（過去 ──●── 現在 ──●── 未來）",
+        "note": "先圈出句中時間副詞或前後句動詞時態，確認動作先後順序與主動／被動。",
+        "trap": "忘記看主詞單複數變化，或混淆過去式與現在完成式",
+        "control": "找出句子的時間關鍵字"
+      },
+      {
+        "id": "E03",
+        "cat": "文法句型",
+        "label": "長難句拆解（找主詞 S、動詞 V 與修飾子句）",
+        "visual": "括號斷句圖：[主詞] [動詞] (介系詞片語/關代子句)",
+        "note": "先把介系詞片語與關係子句括號起來，露出核心「誰做什麼」骨架。",
+        "trap": "被中間的長修飾語誤導，找錯真正的主詞與動詞",
+        "control": "先括出修飾語再找主要動詞"
+      },
+      {
+        "id": "E04",
+        "cat": "閱讀克漏",
+        "label": "克漏字與文意選填（上下文邏輯轉折）",
+        "visual": "轉折詞／代名詞箭頭連線圖（but / however / so / it）",
+        "note": "觀察空格前後是順接、因果還是轉折，並找出代名詞指稱的對象。",
+        "trap": "只看單一句子就作答，忽略前後句的轉折語氣",
+        "control": "先判斷前後句是順接或轉折"
+      },
+      {
+        "id": "E05",
+        "cat": "閱讀克漏",
+        "label": "英語閱讀測驗定位證據句與選項改寫",
+        "visual": "題幹關鍵字 ⇄ 原文同義改寫句對照表",
+        "note": "先圈題幹 2 個定位詞回原文找句子，再辨認選項是同義改寫還是張冠李戴。",
+        "trap": "看到選項出現原文一模一樣的單字就秒選，卻沒注意語意被改反",
+        "control": "定位關鍵詞並比對同義改寫"
+      },
+      {
+        "id": "E06",
+        "cat": "翻譯寫作",
+        "label": "中翻英句子組裝與英文寫作潤飾引導",
+        "visual": "中文語序 → 英文語序對齊條（S + V + O + 地點 + 時間）",
+        "note": "先抓主詞與主要動詞，再依「方式→地點→時間」順序把資訊接上。",
+        "trap": "逐字直譯（中式英文），漏掉冠詞、時態或動詞變化",
+        "control": "先組出 S+V 核心句再加修飾"
+      }
+    ]
+  },
+  "science": {
+    "name": "自然科學",
+    "placeholder": "搜尋：實驗、變因、圖表、物理、化學、生物、地科…",
+    "note": "💡 已切換至「自然科學」Step by Step 引導模式：涵蓋小三～高三自然、理化、生物與地球科學。",
+    "items": [
+      {
+        "id": "S01",
+        "cat": "實驗探究",
+        "label": "實驗題分不清操縱變因、控制變因與應變變因",
+        "visual": "三欄變因對照表（只改 1 個／保持相同／觀察結果）",
+        "note": "逐組比對實驗表格，圈出唯一被改變的項目（操縱變因）與測量的結果。",
+        "trap": "一次比較兩組「同時改了兩個條件」的實驗就下結論",
+        "control": "逐欄比對哪一項不同"
+      },
+      {
+        "id": "S02",
+        "cat": "實驗探究",
+        "label": "科學圖表、曲線圖與數據趨勢判讀",
+        "visual": "座標軸檢查卡（橫軸／縱軸／單位／斜率或高峰意義）",
+        "note": "先念出橫軸與縱軸名稱和單位，再分段觀察上升、持平或下降的區間。",
+        "trap": "沒看單位倍率或把「斜率變緩」誤讀成「數值開始下降」",
+        "control": "先讀橫縱軸與單位再看趨勢"
+      },
+      {
+        "id": "S03",
+        "cat": "物理觀念",
+        "label": "力與運動、能量、電學公式與單位換算",
+        "visual": "受力箭頭／電路簡圖＋「已知→公式→單位」三步框",
+        "note": "先畫出受力方向或串並聯路徑，確認全部數值都換成標準 SI 單位再列式。",
+        "trap": "直接套數字忘記換算單位（如 cm→m、g→kg、mA→A）",
+        "control": "先確認單位一致再選公式"
+      },
+      {
+        "id": "S04",
+        "cat": "化學反應",
+        "label": "化學反應式平衡、莫耳數、濃度與酸鹼判斷",
+        "visual": "原子數量左右平衡表（反應前 vs 反應後）",
+        "note": "先把各元素在箭頭左右的原子數列成表格，再逐步調整係數至平衡。",
+        "trap": "為了平衡去改動化學式下標，或混淆「莫耳數」與「質量」",
+        "control": "逐一清點左右原子數"
+      },
+      {
+        "id": "S05",
+        "cat": "生物機制",
+        "label": "生物生理機制、遺傳棋盤方格與生態食物網",
+        "visual": "因果流程箭頭圖（刺激→傳遞→反應／能量流向）",
+        "note": "用箭頭串起前後步驟，遺傳題則用 2×2 棋盤方格列出配子組合比例。",
+        "trap": "把食物網能量傳遞方向畫反，或遺傳題混淆基因型與表現型比例",
+        "control": "沿著箭頭追蹤上下游影響"
+      },
+      {
+        "id": "S06",
+        "cat": "地球科學",
+        "label": "地科空間與週期（月相／晝夜／天氣／板塊）",
+        "visual": "俯視／側視簡易方位示意圖（標註太陽方向與自轉）",
+        "note": "先固定「太陽從哪邊照過來」與「觀察者面向」，再判斷亮暗面或風向。",
+        "trap": "沒先統一視角（北極上空俯視逆時針 vs 地面仰望天空方位）",
+        "control": "先確認太陽光方向與視角"
+      }
+    ]
+  },
+  "social": {
+    "name": "社會科",
+    "placeholder": "搜尋：時間軸、史料、地圖、氣候圖、公民、經濟…",
+    "note": "💡 已切換至「社會科」Step by Step 引導模式：涵蓋歷史、地理與公民。",
+    "items": [
+      {
+        "id": "O01",
+        "cat": "歷史",
+        "label": "歷史事件先後順序、時間軸與因果脈絡",
+        "visual": "簡易時間軸（──●──●──●──）＋「背景→事件→影響」箭頭",
+        "note": "先找出題幹裡的年代、朝代或關鍵人物，把事件放回時間軸上比較因果。",
+        "trap": "把「同時期不同地區的事件」或「原因與結果」順序記反",
+        "control": "先定位年代與關鍵人物"
+      },
+      {
+        "id": "O02",
+        "cat": "歷史",
+        "label": "史料引文、古籍白話與圖片關鍵字判讀",
+        "visual": "史料關鍵詞摘錄表（線索詞 → 對應時代／制度）",
+        "note": "圈出史料裡出現的專有名詞、地名、稅制或器物，反推它屬於哪個時期。",
+        "trap": "沒讀懂引文立場（是誰寫的、代表哪一方觀點）就下判斷",
+        "control": "圈出史料裡的時代線索詞"
+      },
+      {
+        "id": "O03",
+        "cat": "地理",
+        "label": "地圖、等高線、經緯度、時區與比例尺判讀",
+        "visual": "方向標＋等高線疏密／坡度判斷小卡",
+        "note": "先看指北針、圖例與比例尺，再依「密陡疏緩、V字指高為谷」判斷地形。",
+        "trap": "忘記看圖例單位或把東西半球／時差加減方向算反",
+        "control": "先檢查指北針與圖例單位"
+      },
+      {
+        "id": "O04",
+        "cat": "地理",
+        "label": "氣候圖（氣溫曲線＋雨量柱狀）與區域特色比較",
+        "visual": "四項快檢表（均溫高低／年溫差／雨量分布／南北半球）",
+        "note": "依序看「7 月最熱還是 1 月最熱（判半球）→ 最冷月溫度 → 夏雨或冬雨」。",
+        "trap": "只看雨量多寡就猜熱帶，忘記先確認南北半球與氣溫區間",
+        "control": "依序檢查半球與降水季節"
+      },
+      {
+        "id": "O05",
+        "cat": "公民",
+        "label": "公民法律概念、權利義務與政治制度辨析",
+        "visual": "情境對應原則對照表（角色／行為／對應法條原則）",
+        "note": "先把題目情境拆成「誰對誰做了什麼」，再對照哪一項基本權、救濟途徑或機關權限。",
+        "trap": "混淆相似概念（如民事／刑事／行政救濟，或不同政府機關職權）",
+        "control": "先辨認情境當事人與行為"
+      },
+      {
+        "id": "O06",
+        "cat": "公民",
+        "label": "經濟學供需曲線移動、機會成本與比較利益",
+        "visual": "供需移動檢核箭頭（價格變動沿線 vs 他因整條移）",
+        "note": "先判斷改變的是「商品自身價格」還是「其他因素」，再看曲線移動方向。",
+        "trap": "把「需求量變動（沿線移動）」誤判為「需求變動（整條線平移）」",
+        "control": "判斷影響因子是價格或其他"
+      }
+    ]
+  },
+  "other": {
+    "name": "其他／綜合素養",
+    "placeholder": "搜尋：邏輯、資訊、跨科、申論、訂正、觀念…",
+    "note": "💡 已切換至「其他／綜合素養」Step by Step 引導模式：適用於資訊科技、藝術、健康、跨科閱讀與錯題訂正。",
+    "items": [
+      {
+        "id": "X01",
+        "cat": "跨科素養",
+        "label": "題目又長又雜，幫我找出真正的條件與問題",
+        "visual": "「已知條件 / 干擾資訊 / 題目真正要問」三欄清單",
+        "note": "先把長文字濃縮成 3 個以內的短重點，刪去無關的背景故事。",
+        "trap": "被長段落嚇到漏看最後一句真正的問法或限定詞（如「何者錯誤」）",
+        "control": "標出題目最後一句的核心問詞"
+      },
+      {
+        "id": "X02",
+        "cat": "邏輯推理",
+        "label": "資訊科技、流程圖或邏輯條件推理拆解",
+        "visual": "步驟流程框（輸入 → 條件判斷 → 輸出）",
+        "note": "用小表格逐一追蹤每個變數或條件的變化，不跳步心算。",
+        "trap": "看錯「且 (AND) / 或 (OR)」或迴圈多執行／少執行一次",
+        "control": "建立變數追蹤表一步步走"
+      },
+      {
+        "id": "X03",
+        "cat": "申論簡答",
+        "label": "簡答題／申論題不知道怎麼下筆組織架構",
+        "visual": "論點模板：結論句 → 理由 1/2 → 舉例或證據",
+        "note": "先引導寫出 1 句直接回應題目的核心主張，再補上兩個關鍵理由或課本證據。",
+        "trap": "寫了一大段背景卻沒有正面回答題目問的核心問題",
+        "control": "先確認 1 句核心結論"
+      },
+      {
+        "id": "X04",
+        "cat": "錯題訂正",
+        "label": "我知道答案錯了，但不知道自己觀念哪裡歪掉",
+        "visual": "錯因診斷卡（審題／記憶／推論／粗心）",
+        "note": "先讓學生說出「原本為什麼選那個選項」，再針對那個卡點出 1 個對比小問題。",
+        "trap": "只抄下正確答案，沒找出原本錯誤的思考路徑，下次還會錯",
+        "control": "先回想原本選擇的理由"
+      }
+    ]
+  }
+};
+
+    const SUBGRADES = {
+      low: ["小一", "小二"],
+      mid: ["小三", "小四", "小五", "小六"],
+      junior: ["國一", "國二", "國三"],
+      high: ["高一", "高二", "高三"]
+    };
+
+    const DEFAULT_SUBGRADE = {
+      low: "小一",
+      mid: "小五",
+      junior: "國二",
+      high: "高一"
+    };
+
+    const SEARCH_PLACEHOLDERS = {
+      low: "搜尋：湊十、退位、數線、時鐘、硬幣、長度…",
+      mid: "搜尋：分數、線段圖、速率、面積、扇形、公倍數…",
+      junior: "搜尋：天平、不等式、拋物線、輔助線、全等、圓周角…",
+      high: "搜尋：對數、三角、向量、矩陣、二項分布、微積分…"
+    };
+
+    const TIER_INFO = {
+      low: {
+        name: "國小低年級",
+        tone: "請用溫暖、鼓勵、短句且孩子好讀的繁體中文，關鍵數字與『多多少／少多少／合起來／剩下』用醒目色塊區分。",
+        defaultVisual: "可愛且數量 100% 精準的 SVG 具象圖示（十格陣湊十法、對齊積木條、數線青蛙跳格或可撥動指針鐘面）。",
+        defaultControl: "大按鈕點擊操作（>=44px）＋重播動畫按鈕",
+        palette: "暖紙米白底(#FFFBF5)、琥珀橘主色(#EA580C)、天空藍對比(#2563EB)、薄荷綠答對(#0D9488)、玫紅提示(#E11D48)"
+      },
+      mid: {
+        name: "國小中高年級",
+        tone: "請用清晰有條理的教學口吻，明確提醒單位換算、基準量變化與幾何『高／半徑』等常見陷阱。",
+        defaultVisual: "精準比例計算的 SVG 動態圖解（逐段生長線段圖、可切塊移出的分數條、剪貼平移幾何動畫或雙車速率進度條）。",
+        defaultControl: "雙視角切換按鈕／參數滑桿＋重播動畫按鈕",
+        palette: "柔白灰底(#F4F8FA)、青綠主色(#0D9488)、琥珀重點(#D97706)、靛藍對比(#4F46E5)、玫紅陷阱(#E11D48)"
+      },
+      junior: {
+        name: "國中",
+        tone: "請維持邏輯嚴謹但友善的引導語氣，一步一步建立代數推演、函數變換觀察與幾何證明思維。",
+        defaultVisual: "精準可操作的數學視覺模型（動態等臂天平、含格線與滑桿的直角坐標平面、逐步亮起的虛線輔助線，或剛體旋轉縮放三角形）。",
+        defaultControl: "滑桿（range input）即時變形＋輔助線逐步解鎖按鈕",
+        palette: "冷白書卷底(#F5F7FC)、靛藍主色(#4338CA)、青綠驗證(#0D9488)、琥珀重點(#D97706)、玫紅錯誤(#E11D48)"
+      },
+      high: {
+        name: "高中",
+        tone: "請用清晰嚴謹且符合臺灣 108 課綱的高中數學教學語氣，明確交代定義域限制、定理成立條件，並串聯幾何圖形與代數推導。",
+        defaultVisual: "精密參數化 SVG 視覺模型（單位圓波形連動、指對數對稱圖、動態向量基底網格、矩陣線性變換、條件機率面積分割、常態近似數線或割線逼近切線）。",
+        defaultControl: "多參數滑桿（a, b, θ, h, n）即時變形＋定義域/選項逐項切換鈕",
+        palette: "素雅白灰底(#F8FAFC)、酒紅玫主色(#BE185D)、皇家藍已知(#2563EB)、琥珀橘變化(#EA580C)、翠綠驗證(#059669)"
+      }
+    };
+
+    const HS_TRACK_DESC = {
+      general: "不分流（高一共同／基礎核心）",
+      mathA: "數 A（高二偏理工資工，強調向量、空間幾何、矩陣與嚴謹演算）",
+      mathB: "數 B（高二偏人文商管，強調情境建模、比例、圖形判讀與生活統計）",
+      mathJia: "選修數甲（高三／分科測驗，強調極限、微積分、複數與進階空間向量）"
+    };
+
+    const HS_GOAL_DESC = {
+      exam: "段考觀念熟練（重視完整算式步驟與常見計算陷阱提醒）",
+      gsat: "學測素養建模（先把長文字轉譯為已知條件與數學模型，再逐步引導）",
+      ast: "分科測驗進階（重視嚴謹邏輯推證、極值邊界討論與跨單元整合）",
+      multi: "多選／單選選項除錯（逐項驗證 (A)～(E) 真偽並找出關鍵反例）"
+    };
+
+    const STYLE_DESC = {
+      playful: "視覺風格：溫暖手繪教學感（圓角卡片、柔和陰影、圖示親和、重點數字加底色高亮，字體清朗易讀）。",
+      lab: "視覺風格：互動數學實驗室（精密格線、動態參數儀表板、滑桿即時連動數值標籤、重播/暫停/還原完整控制列）。",
+      minimal: "視覺風格：極簡低干擾（留白充足、每頁只呈現單一圖形與單一問句、只保留 3 個關鍵語意色，降低視覺負荷）。",
+      theater: "視覺風格：四幕劇場藍橘方格紙（頂部藍標題列 #2563EB＋黃底進度膠囊 #FACC15、淡黃題目區 #FEFCE8、三色圖例：藍 #2563EB 已知量 / 橘 #EA580C 變化提示 / ? 未知量、白底疊加 #EEF2F7 細方格紙 SVG 舞台）。"
+    };
+
+    const HINT_DESC = {
+      gentle: "提示策略：溫柔拆解（答錯或提示時把該步驟切得更細，直接高亮圖形對應區域並用生活比喻陪推算）。",
+      socratic: "提示策略：蘇格拉底反問（答錯或提問時絕不直接給修正答案，改用圖形虛線框閃爍高亮提示，反問一個小問題讓學生自己發現）。",
+      challenge: "提示策略：挑戰思考（只亮起最小關鍵線索與對應已知條件，引導學生獨立列式與驗證）。"
+    };
+
+    const RESCUE_PACK = [
+      {
+        id: "nocode",
+        isNoCode: true,
+        name: "🖥️ 又吐出整段程式碼 → 改預覽或純對話",
+        sub: "禁止貼原始碼！改開 Canvas 預覽，沒 Canvas 就立刻改用 ASCII 圖解",
+        text: "不要在對話框貼出整段 HTML 原始碼，學生沒辦法直接閱讀程式碼。請立刻改用 Canvas（互動預覽視窗）直接渲染成可點擊的四幕劇場或互動動畫；如果目前對話環境無法開啟 Canvas 預覽，請立刻停止輸出任何 HTML，自動改用「純對話圖解分鏡模式」（等寬 ASCII／Unicode 比例圖＋「🎬 畫面變化：…」＋A/B/C 選項），直接從第 1 步開始引導！"
+      },
+      {
+        id: "force_exec",
+        isExec: true,
+        name: "⚡ AI 又停下來問確認 → 立刻直接執行",
+        sub: "不需學生審題，命令它自檢後直接開預覽或開始第 1 步",
+        text: "不用問我確認，也不要再印出長篇規劃文字、驗算草稿或分鏡說明。請你自己核對圖片數字並雙重驗算無誤後，現在就直接用 Canvas 互動預覽呈現動畫；若目前無法開啟 Canvas 預覽，請不要輸出原始碼，改用純對話 ASCII 圖解分鏡直接從第 1 步開始引導！"
+      },
+      {
+        id: "hs_multi",
+        isHigh: true,
+        name: "🎓 高中多選 (A)～(E) 逐項檢查＋定義域",
+        sub: "逐項給出證明或反例，確認真數>0／分母≠0／端點邊界",
+        text: "請重新檢查這題的所有 (A)～(E) 選項與高中限制條件：① 確認有無漏看定義域（分母≠0、真數>0、底數>0且≠1、根號內≥0、角度範圍限制）② 逐一為 (A)～(E) 給出嚴謹推導或具體反例（不可只代 1 個特例就說恆正確）③ 若有錯誤，請直接更新 Canvas 預覽（若無 Canvas 則用清楚圖文分步說明，不要貼整段 HTML 原始碼）。"
+      },
+      {
+        id: "fixtheater",
+        isTheater: true,
+        name: "🎭 劇場標籤壓線／同幕暴雷修復",
+        sub: "拉開膠囊與虛線框 >=12px 間距、提問幕改回 = ? 不暴雷",
+        text: "圖形中標籤壓到虛線框或出現同幕暴雷。請做以下修復：① 把所有膠囊標籤與虛線框／數線／相鄰膠囊之間拉開至少 12px 安全間距，文字統一加 text-anchor='middle' ② 檢查每一幕底部提示卡：凡是該幕正在提問的數值，圖上膠囊與標籤必須先顯示「= ?」，直到下一幕才揭曉答案 ③ 維持五鍵播放列單行橫排不掉行，並直接更新 Canvas 互動預覽（僅在原始碼模式才重出完整檔案）。"
+      },
+      {
+        id: "fixbug",
+        name: "🛠️ 畫面空白／按鈕沒反應",
+        sub: "檢查 JS 語法、ID 對應、括號與 SVG 命名空間",
+        text: "剛才生成的互動動畫畫面異常或按鈕沒有反應。請逐項自我檢查：① 是否有未閉合的引號／括號／標籤 ② getElementById 的每個 ID 是否都真實存在 ③ SVG 元素是否正確使用 document.createElementNS('http://www.w3.org/2000/svg', tag) ④ 點擊事件有無報錯。找出原因後，請直接更新修復版的 Canvas 預覽（若我選擇輸出原始碼模式，則提供完整修復版單檔 HTML）。"
+      },
+      {
+        id: "fixsvg",
+        name: "📐 圖形裁切／文字重疊跑版",
+        sub: "放大 viewBox 安全留白、錯開標籤、手機不換行",
+        text: "剛才 SVG 圖形有文字重疊、邊緣裁切或手機上按鈕換行跑版。請做以下排版修復：① 加大 SVG viewBox 四周留白（至少 20px 安全邊距），確保所有圖形與文字座標都在範圍內 ② 為文字加上 text-anchor='middle' 與足夠行距，避開圖形邊線 ③ 選項與播放列按鈕維持單行橫向並排不換行 ④ 直接在預覽視窗更新（或僅在原始碼模式重出完整 HTML）。"
+      },
+      {
+        id: "upgrade",
+        name: "✨ 動畫太陽春 → 升級 Pro 質感",
+        sub: "補上雙表徵同步、平滑過渡動畫、滑桿與重播鍵",
+        text: "請把剛才的解題動畫升級到 Pro 級視覺教學水準，並保持零外部依賴：① 加入「雙表徵同步動畫」（左/上具象圖形變化時，右/下分數條、數線、方程式或座標值同步變色聯動）② 加入平滑 CSS transition / SVG stroke-dashoffset 動態描線動畫 ③ 加入「重播動畫」與至少 1 個互動控制（滑桿或視角切換鈕）④ 答錯或重點處觸發 SVG 動態虛線框高亮提示。請直接於 Canvas 預覽更新（若無 Canvas 則改強化純對話圖解）。"
+      },
+      {
+        id: "reverify",
+        name: "🔍 懷疑算錯或看錯題目數字",
+        sub: "逐字重讀圖片、驗算兩遍後同步修正動畫比例",
+        text: "請停下來重新逐字檢查我最初上傳的題目圖片，確認所有數字、負號、分數線、小數點、單位、上下標與幾何頂點標籤。接著用兩種獨立方法重新驗算一遍。若有發現錯誤，請明確指出哪裡原本看錯或算錯，再直接更新 Canvas 預覽中修正後的圖形與比例（若無 Canvas 則以純對話圖文說明修正）。"
+      },
+      {
+        id: "cont",
+        name: "✂️ 原始碼輸出到一半斷掉了",
+        sub: "僅限「輸出 HTML 原始碼」模式：無縫接續截斷行",
+        text: "你剛才的程式碼輸出被截斷了。請直接從斷掉的那一行往後繼續輸出剩下的程式碼，直到 </html> 結束，不要重新開場或重複前面已經寫過的段落。"
+      }
+    ];
+
+    const state = {
+      subject: "math",
+      tier: "mid",
+      subgrade: "小五",
+      category: "全部",
+      search: "",
+      selectedIds: [],
+      mode: "theater",
+      deliveryMode: "canvas",
+      theaterTurns: 1,
+      theaterSec: 2.8,
+      hint: "socratic",
+      style: "theater",
+      hsTrack: "general",
+      hsGoal: "exam",
+      hsDomain: true,
+      hsLatex: true,
+      hsMulti: true,
+      hsApprox: true,
+      proBoost: true,
+      activeTurn: 1,
+      targetPos: "",
+      extraNote: "",
+      verifyFirst: true,
+      noSpoiler: true,
+      safeSvg: true,
+      editedTurn1: false,
+      editedTurn2: false,
+      customTurn1: "",
+      customTurn2: ""
+    };
+
+    // Load saved prefs (v7: intentionally default deliveryMode='canvas' & direct UX on legacy upgrades)
+    try {
+      const savedV7 = JSON.parse(localStorage.getItem("math_prompt_v7_prefs") || "null");
+      const savedLegacy = savedV7 ? null : JSON.parse(
+        localStorage.getItem("math_prompt_v6_prefs") ||
+        localStorage.getItem("math_prompt_v5_prefs") ||
+        localStorage.getItem("math_prompt_v4_prefs") ||
+        localStorage.getItem("math_prompt_v3_prefs") ||
+        localStorage.getItem("math_prompt_v2_prefs") ||
+        "null"
+      );
+      const saved = savedV7 || savedLegacy;
+      if (saved && saved.subject && (saved.subject === "math" || SUBJECTS[saved.subject])) state.subject = saved.subject;
+      if (saved && SUBGRADES[saved.tier]) {
+        state.tier = saved.tier;
+        state.subgrade = SUBGRADES[saved.tier].includes(saved.subgrade) ? saved.subgrade : DEFAULT_SUBGRADE[saved.tier];
+        if (savedV7) {
+          if (["theater", "html", "chatvisual", "voice", "twoturn"].includes(saved.mode)) state.mode = saved.mode;
+          if (["canvas", "code"].includes(saved.deliveryMode)) state.deliveryMode = saved.deliveryMode;
+          if ([1, 2].includes(saved.theaterTurns)) state.theaterTurns = saved.theaterTurns;
+        } else {
+          state.mode = "theater";
+          state.deliveryMode = "canvas";
+          state.theaterTurns = 1;
+        }
+        if ([2.2, 2.8, 3.6].includes(saved.theaterSec)) state.theaterSec = saved.theaterSec;
+        if (["gentle", "socratic", "challenge"].includes(saved.hint)) state.hint = saved.hint;
+        if (["playful", "lab", "minimal", "theater"].includes(saved.style)) state.style = saved.style;
+        if (["general", "mathA", "mathB", "mathJia"].includes(saved.hsTrack)) state.hsTrack = saved.hsTrack;
+        if (["exam", "gsat", "ast", "multi"].includes(saved.hsGoal)) state.hsGoal = saved.hsGoal;
+        if (typeof saved.hsDomain === "boolean") state.hsDomain = saved.hsDomain;
+        if (typeof saved.hsLatex === "boolean") state.hsLatex = saved.hsLatex;
+        if (typeof saved.hsMulti === "boolean") state.hsMulti = saved.hsMulti;
+        if (typeof saved.hsApprox === "boolean") state.hsApprox = saved.hsApprox;
+        if (typeof saved.proBoost === "boolean") state.proBoost = saved.proBoost;
+      }
+    } catch (e) {}
+
+    function savePrefs() {
+      try {
+        localStorage.setItem("math_prompt_v7_prefs", JSON.stringify({
+          subject: state.subject,
+          tier: state.tier,
+          subgrade: state.subgrade,
+          mode: state.mode,
+          deliveryMode: state.deliveryMode,
+          theaterTurns: state.theaterTurns,
+          theaterSec: state.theaterSec,
+          hint: state.hint,
+          style: state.style,
+          hsTrack: state.hsTrack,
+          hsGoal: state.hsGoal,
+          hsDomain: state.hsDomain,
+          hsLatex: state.hsLatex,
+          hsMulti: state.hsMulti,
+          hsApprox: state.hsApprox,
+          proBoost: state.proBoost
+        }));
+      } catch (e) {}
+    }
+
+    // Elements
+    const body = document.body;
+    const proBoostChk = document.getElementById("proBoostChk");
+    const tierBtns = document.querySelectorAll("[data-tier].seg-btn");
+    const subjectRow = document.getElementById("subjectRow");
+    const subjNote = document.getElementById("subjNote");
+    const tierBadge = document.getElementById("tierBadge");
+    const subgradeRow = document.getElementById("subgradeRow");
+    const highPanel = document.getElementById("highPanel");
+    const hsTrackRow = document.getElementById("hsTrackRow");
+    const hsGoalRow = document.getElementById("hsGoalRow");
+    const hsDomainChk = document.getElementById("hsDomainChk");
+    const hsLatexChk = document.getElementById("hsLatexChk");
+    const hsMultiChk = document.getElementById("hsMultiChk");
+    const hsApproxChk = document.getElementById("hsApproxChk");
+    const catRow = document.getElementById("catRow");
+    const qList = document.getElementById("qList");
+    const searchInput = document.getElementById("searchInput");
+    const recommendBtn = document.getElementById("recommendBtn");
+    const selectedTray = document.getElementById("selectedTray");
+    const selCountBadge = document.getElementById("selCountBadge");
+    const bottomCount = document.getElementById("bottomCount");
+    const clearSelBtn = document.getElementById("clearSelBtn");
+    const modeRow = document.getElementById("modeRow");
+    const deliveryBox = document.getElementById("deliveryBox");
+    const deliveryLabel = document.getElementById("deliveryLabel");
+    const deliveryRow = document.getElementById("deliveryRow");
+    const deliveryHint = document.getElementById("deliveryHint");
+    const theaterTurn1Sub = document.getElementById("theaterTurn1Sub");
+    const outputTipNote = document.getElementById("outputTipNote");
+    const theaterPanel = document.getElementById("theaterPanel");
+    const theaterTurnsRow = document.getElementById("theaterTurnsRow");
+    const theaterSecRow = document.getElementById("theaterSecRow");
+    const hintRow = document.getElementById("hintRow");
+    const styleRow = document.getElementById("styleRow");
+    const targetPosInput = document.getElementById("targetPosInput");
+    const extraNoteInput = document.getElementById("extraNoteInput");
+    const verifyFirstChk = document.getElementById("verifyFirstChk");
+    const noSpoilerChk = document.getElementById("noSpoilerChk");
+    const safeSvgChk = document.getElementById("safeSvgChk");
+    const turnTabs = document.getElementById("turnTabs");
+    const turnExplain = document.getElementById("turnExplain");
+    const promptOutput = document.getElementById("promptOutput");
+    const promptLenText = document.getElementById("promptLenText");
+    const promptModeBadge = document.getElementById("promptModeBadge");
+    const copyBtn = document.getElementById("copyBtn");
+    const bottomCopyBtn = document.getElementById("bottomCopyBtn");
+    const resetPromptBtn = document.getElementById("resetPromptBtn");
+    const jumpOutputBtn = document.getElementById("jumpOutputBtn");
+    const outputSection = document.getElementById("outputSection");
+    const rescueGrid = document.getElementById("rescueGrid");
+    const topBtn = document.getElementById("topBtn");
+    const toast = document.getElementById("toast");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2300);
+    }
+
+    function getCurrentList() {
+      if (state.subject === "math") return QUESTIONS[state.tier] || [];
+      return (SUBJECTS[state.subject] && SUBJECTS[state.subject].items) || [];
+    }
+    function getSelectedObjects() {
+      const list = getCurrentList();
+      return state.selectedIds.map(id => list.find(q => q.id === id)).filter(Boolean);
+    }
+
+    function isTwoTurnActive() {
+      return state.mode === "twoturn" || (state.mode === "theater" && state.theaterTurns === 2);
+    }
+
+    function renderSubgrades() {
+      const list = SUBGRADES[state.tier];
+      if (!list.includes(state.subgrade)) {
+        state.subgrade = DEFAULT_SUBGRADE[state.tier] || list[0];
+      }
+      subgradeRow.innerHTML = "";
+      list.forEach(sg => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn" + (state.subgrade === sg ? " active" : "");
+        btn.textContent = sg;
+        btn.addEventListener("click", () => {
+          state.subgrade = sg;
+          if (state.tier === "high" && sg === "高三" && state.hsTrack === "general") {
+            state.hsTrack = "mathJia";
+            syncHighUI();
+          }
+          state.editedTurn1 = false;
+          state.editedTurn2 = false;
+          savePrefs();
+          renderSubgrades();
+          syncOutput();
+        });
+        subgradeRow.appendChild(btn);
+      });
+    }
+
+    function syncHighUI() {
+      const isHigh = state.tier === "high";
+      highPanel.classList.toggle("show", isHigh);
+      hsTrackRow.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.hstrack === state.hsTrack));
+      hsGoalRow.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.hsgoal === state.hsGoal));
+      hsDomainChk.checked = state.hsDomain;
+      hsLatexChk.checked = state.hsLatex;
+      hsMultiChk.checked = state.hsMulti;
+      hsApproxChk.checked = state.hsApprox;
+      searchInput.placeholder = SEARCH_PLACEHOLDERS[state.tier] || SEARCH_PLACEHOLDERS.mid;
+    }
+
+    function renderCategories() {
+      const list = getCurrentList();
+      const cats = ["全部", ...Array.from(new Set(list.map(q => q.cat)))];
+      if (!cats.includes(state.category)) state.category = "全部";
+      catRow.innerHTML = "";
+      cats.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cat-pill" + (state.category === cat ? " active" : "");
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          state.category = cat;
+          renderCategories();
+          renderQuestions();
+        });
+        catRow.appendChild(btn);
+      });
+    }
+
+    function renderSelectedTray() {
+      const selected = getSelectedObjects();
+      selCountBadge.textContent = "已選 " + selected.length + " / 3";
+      bottomCount.textContent = String(selected.length);
+      selectedTray.innerHTML = "";
+      if (selected.length === 0) {
+        const span = document.createElement("span");
+        span.className = "sel-empty";
+        span.textContent = "點選下方問題（最多複選 3 題，也可不選直接產生通用版）";
+        selectedTray.appendChild(span);
+        return;
+      }
+      selected.forEach(q => {
+        const chip = document.createElement("span");
+        chip.className = "sel-chip";
+        const t = document.createElement("span");
+        t.textContent = q.label;
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.setAttribute("aria-label", "移除 " + q.label);
+        rm.textContent = "×";
+        rm.addEventListener("click", () => toggleQuestion(q.id));
+        chip.appendChild(t);
+        chip.appendChild(rm);
+        selectedTray.appendChild(chip);
+      });
+    }
+
+    function renderQuestions() {
+      const kw = state.search.trim().toLowerCase();
+      const list = getCurrentList().filter(q => {
+        if (state.category !== "全部" && q.cat !== state.category) return false;
+        if (!kw) return true;
+        return [q.label, q.cat, q.visual, q.note, q.primitives, q.trap, q.control].join(" ").toLowerCase().includes(kw);
+      });
+
+      tierBadge.textContent = state.subject === "math" ? ("共 " + getCurrentList().length + " 題含藍圖") : (SUBJECTS[state.subject].name + "・" + getCurrentList().length + " 個引導卡點");
+      qList.innerHTML = "";
+      if (!list.length) {
+        const empty = document.createElement("div");
+        empty.style.cssText = "padding:18px;text-align:center;color:#64748B;font-size:13px;";
+        empty.textContent = "找不到符合關鍵字的問題，試試清除搜尋詞。";
+        qList.appendChild(empty);
+        return;
+      }
+
+      list.forEach(q => {
+        const isSel = state.selectedIds.includes(q.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "q-item" + (isSel ? " selected" : "");
+        btn.setAttribute("aria-pressed", isSel ? "true" : "false");
+
+        const check = document.createElement("div");
+        check.className = "q-check";
+        check.textContent = "✓";
+
+        const bodyDiv = document.createElement("div");
+        bodyDiv.className = "q-body";
+        const lbl = document.createElement("div");
+        lbl.className = "q-label";
+        lbl.textContent = q.label;
+
+        const meta = document.createElement("div");
+        meta.className = "q-meta";
+        const catTag = document.createElement("span");
+        catTag.className = "q-cat-tag";
+        catTag.textContent = q.cat;
+        const proTag = document.createElement("span");
+        proTag.className = "q-pro-tag";
+        proTag.textContent = "互動：" + q.control.slice(0, 14) + (q.control.length > 14 ? "…" : "");
+        const visTag = document.createElement("span");
+        visTag.textContent = q.visual;
+
+        meta.appendChild(catTag);
+        meta.appendChild(proTag);
+        meta.appendChild(visTag);
+        bodyDiv.appendChild(lbl);
+        bodyDiv.appendChild(meta);
+        btn.appendChild(check);
+        btn.appendChild(bodyDiv);
+        btn.addEventListener("click", () => toggleQuestion(q.id));
+        qList.appendChild(btn);
+      });
+    }
+
+    function toggleQuestion(id) {
+      const idx = state.selectedIds.indexOf(id);
+      if (idx >= 0) {
+        state.selectedIds.splice(idx, 1);
+      } else {
+        if (state.selectedIds.length >= 3) {
+          showToast("最多同時選擇 3 題，確保動畫聚焦不混亂！");
+          return;
+        }
+        state.selectedIds.push(id);
+      }
+      state.editedTurn1 = false;
+      state.editedTurn2 = false;
+      renderSelectedTray();
+      renderQuestions();
+      syncOutput();
+    }
+
+    function buildHighSchoolSpecBlock(compact) {
+      if (state.tier !== "high") return [];
+      const lines = [];
+      lines.push("【高中階段專屬設定】");
+      lines.push("- 課程分流：" + HS_TRACK_DESC[state.hsTrack]);
+      lines.push("- 練習目標：" + HS_GOAL_DESC[state.hsGoal]);
+      if (state.hsDomain) {
+        lines.push("- 定義域與限制檢查：明確標註所有成立條件（如分母≠0、真數>0、底數>0且≠1、根號內≥0、區間開閉端點與角度範圍），不可漏檢增根。");
+      }
+      if (state.hsMulti) {
+        lines.push("- 選項排查：若題目為 (A)～(E) 單選或多選題，請逐項檢驗真偽並附關鍵反例或推導理由（避免只代特例就認定恆成立）。");
+      }
+      if (state.hsLatex && !compact) {
+        lines.push("- 結尾公式整理：通關後／第 4 幕附上「核心式（可使用清楚數學記號或純文字 LaTeX 語法）＋每步推導理由」雙欄回顧（零外部 CDN，直接以清楚排版呈現）。");
+      }
+      if (state.hsApprox) {
+        lines.push("- 近似值提醒：若題目涉及 68-95-99.7 經驗法則、常態近似或四捨五入，請清楚區分「近似值（選項判斷用）」與「實際精確值」。");
+      }
+      return lines;
+    }
+
+    function buildVisualSpecBlock(selected, info, forTheater) {
+      const lines = [];
+      if (selected.length > 0) {
+        lines.push("【學生最卡關的問題】");
+        selected.forEach((q, i) => lines.push((i + 1) + ". " + q.label));
+        lines.push("");
+        lines.push(forTheater ? "【中層 SVG 舞台模型規格（藍 #2563EB＝已知 / 橘 #EA580C＝變化）】" : "【Pro 級圖形與動畫工程藍圖】");
+        selected.forEach((q, i) => {
+          lines.push("▪ 模型 " + (i + 1) + "：" + q.visual);
+          lines.push("  - 視覺重點：" + q.note);
+          if (state.proBoost) {
+            lines.push("  - 參數化 SVG 繪圖積木：" + q.primitives);
+            lines.push("  - 動態物理與轉場：" + q.motion);
+            lines.push("  - 雙表徵同步：" + q.dualSync);
+            lines.push("  - 必考迷思陷阱（設計進其中一幕／關卡）：" + q.trap);
+            if (!forTheater) lines.push("  - 互動控制元件：" + q.control);
+          }
+        });
+      } else {
+        lines.push(forTheater ? "【中層 SVG 舞台模型規格（藍 #2563EB＝已知 / 橘 #EA580C＝變化）】" : "【Pro 級圖形與動畫工程藍圖】");
+        lines.push("▪ 請依題型自動選用最適合模型：" + info.defaultVisual);
+        if (state.proBoost) {
+          lines.push("  - 參數化繪圖：禁止手寫雜亂死座標，所有刻度、點位、比例、長度與角度必須用 JS 數學公式算出。");
+          lines.push("  - 雙表徵同步：具象圖形變化時，抽象算式／分數條／數線／坐標標籤必須同步變色聯動。");
+          if (!forTheater) lines.push("  - 互動控制：" + info.defaultControl + "。");
+        }
+      }
+      return lines;
+    }
+
+    function buildTheaterLayoutSpec() {
+      const optHint = state.tier === "high"
+        ? "若原題有 (A)～(E) 單選或多選題，在下方單行橫排 5 顆圓角白底黃框選項膠囊（支援點選試答，第 4 幕高亮正解／多選標示所有正確項）。"
+        : "若原題有選擇題，在下方橫排圓角白底黃框選項膠囊（支援點選試答，第 4 幕高亮正解）。";
+      const lines = [];
+      lines.push("【一、固定版面結構（四幕式方格紙數學劇場，外層 max-width: 760px，圓角白卡＋柔和陰影）】");
+      lines.push("1. 頂部藍色標題列（#2563EB）：左側白底膠囊顯示「單元名稱」、中間白字粗體題目標題、右側黃底膠囊（#FACC15，深棕字）顯示「第 X 幕 / 共 4 幕」。");
+      lines.push("2. 淡黃色題目區（#FEFCE8）：完整題文（已知關鍵數字用 #2563EB 粗體上色）；" + optHint);
+      lines.push("3. 藍色幕次副標＋三色圖例列：");
+      lines.push("   - 副標：「第 X 幕：橘色變化——（本幕重點）」");
+      lines.push("   - 緊接圖例：藍色線段「已知量（#2563EB）」、橘色線段「變化／步驟提示（#EA580C）」、橘色圓形問號「未知量」。");
+      lines.push("4. 淡方格紙 SVG 主舞台（白底疊加 #EEF2F7 細方格 CSS background-image，SVG 固定 viewBox='0 0 640 258' 或 '0 0 640 340'）：");
+      lines.push("   - 上層：橫排藍框淡藍底膠囊，放本題已知條件（最多 2～4 個）。");
+      lines.push("   - 中層：用 JS 數學公式精準繪製本題視覺模型，藍＝已知量、橘＝本幕變化與虛線提示框。");
+      lines.push("   - 下層（白底灰框圓角提示卡，放在 SVG 正下方以確保手機清晰換行）：第 1 行橘色粗體（#EA580C）寫「橘色變化：核心公式或步驟」，第 2 行深色粗體寫一句引導提問。");
+      lines.push("5. 底部淡藍底控制列（#EFF6FF）：固定單行橫排 5 顆按鈕（白底「⏮ 上一幕」、綠底 #059669「▶ 播放」、黃底 #F59E0B「⏸ 暫停」、藍底 #2563EB「🔄 重播」、橘底 #EA580C「下一幕 ⏭」），手機窄螢幕維持 nowrap 不掉行。");
+      return lines;
+    }
+
+    function buildTheaterActsSpec() {
+      const lines = [];
+      lines.push("【二、四幕分鏡與防同幕暴雷規則】");
+      lines.push("- 將解題拆成 4 幕收進 `const ACTS = [...]` 陣列，共用單一繪圖函式 `renderAct(index)`（精簡資料驅動防輸出截斷）。");
+      lines.push("- 第 1 幕：只亮起藍色已知量與目標問號「?」，建立題意畫面。");
+      if (state.noSpoiler) {
+        lines.push("- 第 2 幕：加入第 1 個關鍵橘色變化並提出引導問句；**嚴禁同幕暴雷：本幕提示卡正在提問的數值，圖上膠囊與標籤必須先顯示「= ?」，直到第 3 幕才揭曉！**");
+      } else {
+        lines.push("- 第 2 幕：加入第 1 個關鍵橘色變化並呈現公式步驟提示。");
+      }
+      lines.push("- 第 3 幕：揭曉第 2 幕數值，並展開第 2 個關鍵推導（例如標準差、定義域交集、輔助線、基準量切換或等量消去），搭配動畫高亮。");
+      lines.push("- 第 4 幕：完整呈現最終結果、核心規則回顧與正確選項高亮。");
+      lines.push("- 播放控制：按「▶ 播放」自動每隔約 " + state.theaterSec + " 秒推進下一幕（含 CSS transition / SVG stroke-dashoffset 動畫）；按「⏸ 暫停」與手動切換幕次時確實清除計時器；「🔄 重播」從第 1 幕重新自動播放。");
+      return lines;
+    }
+
+    function getFallbackRuleText(forTheater) {
+      const choiceText = state.tier === "high" ? "A / B / C / D / E" : "A / B / C";
+      return "【自動降級規則（最高優先）】如果當前環境**無法開啟 Canvas 互動預覽視窗**，請**絕對不要在一般對話框貼出整段 HTML 原始碼**（學生無法閱讀程式碼）！請立即自動改用「純對話圖解分鏡模式」：" +
+        (forTheater
+          ? "從第 1 幕開始，每則回覆只呈現 1 幕——用等寬示意框畫出比例 ASCII／Unicode 圖解（如數線、十格陣、分數條、線段圖、天平或坐標軸）＋「🎬 畫面變化：…」＋1 個引導提問與 " + choiceText + " 選項，等我回答再進入下一幕！"
+          : "從第 1 關開始，每次只問 1 個小問題——用等寬示意框畫出比例 ASCII／Unicode 圖解＋「🎬 畫面變化：…」＋ " + choiceText + " 選項，等我回答再推進下一關！");
+    }
+
+    function getDeliveryActionLine(forTheater) {
+      if (state.deliveryMode === "canvas") {
+        return "請直接透過 **Canvas（互動網頁預覽）** 呈現這個「" + (forTheater ? "四幕式方格紙數學劇場" : "互動圖解動畫闖關網頁") + "」，**不要在一般對話框貼出整段純文字 HTML 原始碼**。若無法開啟 Canvas，立即依【自動降級規則】改用純對話圖解引導！";
+      }
+      return "請直接輸出完整可獨立執行的單檔 ```html ... ``` 程式碼區塊（供下載成 `.html` 或嵌入網頁使用）。";
+    }
+
+    function buildSafeEngineeringBlock(info, forTheater) {
+      const lines = [];
+      lines.push("【免費版防爆＋SVG 零重疊硬性規範】");
+      lines.push("1. 單檔零依賴：純 HTML + CSS + SVG + Vanilla JS（禁用任何 CDN、外鏈字型、圖片 URL 或第三方套件），離線與手機皆可直接執行。");
+      lines.push("2. 精簡資料驅動架構（防止輸出截斷）：CSS 簡潔緊湊使用 CSS 變數；" + (forTheater ? "4 幕收進 `ACTS = [...]` 陣列共用 `renderAct()`。" : "3～4 關收進 `STAGES = [...]` 陣列共用 `renderStage()`。"));
+      lines.push("3. 手機直式優先與防換行：所有多欄按鈕列固定 `minmax(0, 1fr)` 且 `white-space: nowrap`、觸控友善高度；" + (forTheater ? "5 鍵播放列在手機寬度 360px 仍維持單行橫排。" : "選項按鈕列維持單行橫排。"));
+      if (state.safeSvg) {
+        lines.push("4. SVG 零裁切零重疊契約：動態 SVG 元素一律用 `document.createElementNS('http://www.w3.org/2000/svg', tag)` 建立；`viewBox` 四周留白 >= 20px；所有膠囊標籤與虛線框／數線／相鄰膠囊至少保持 12px 間距（避免文字蓋線或壓框）；文字統一加 `text-anchor='middle'`。");
+      }
+      if (!forTheater) {
+        lines.push("5. Pro 級動態與色彩：配色採用 " + info.palette + "；加入 CSS `transition` 平滑移動、`stroke-dashoffset` 動態描線、答錯時啟動虛線框閃爍高亮提示、答對才播放變化動畫並解鎖下一步，並附「↻ 重播動畫」按鈕。");
+      }
+      const n = forTheater ? "5" : "6";
+      if (state.deliveryMode === "canvas") {
+        lines.push(n + ". 輸出前靜默自我檢查（不要把檢查過程印出）：確認算式與選項正確、所有 `getElementById` ID 完全匹配、括號引號閉合、無同幕暴雷。**直接於 Canvas 互動預覽呈現，不要在對話框貼出 HTML 原始碼**；若無法開啟 Canvas，改依自動降級規則用純對話 ASCII 圖解從第 1 步引導。");
+      } else {
+        lines.push(n + ". 輸出前靜默自我檢查（不要把檢查過程印出）：確認算式與選項正確、所有 `getElementById` ID 完全匹配、括號引號閉合、無同幕暴雷。直接輸出完整 ```html ... ``` 單一程式碼區塊。");
+      }
+      return lines;
+    }
+
+    function buildDirectExecBlock(kind) {
+      if (kind === "chatvisual") {
+        if (state.verifyFirst) {
+          return "【靜默自檢・直接開始（最高原則）】請在你內部自行核對圖片的完整題文、數字、上下標、正負號、分數線、小數點、單位與選項，並用兩種獨立方法交叉驗算。**不要印出長篇草稿或分鏡規劃，也不要反問我「確認無誤嗎？」。**只有當圖片真的模糊、被裁切缺條件而無法辨識時，才停下來簡短問我；否則請**直接開始第 1 關的圖解與引導提問**！";
+        }
+        return "【直接開始】辨識題目後立刻開始第 1 關圖解引導，不要印出規劃草稿或反問是否確認。";
+      }
+      if (kind === "voice") {
+        if (state.verifyFirst) {
+          return "【靜默自檢・直接開始】請先在內部讀懂並驗算題目（**不要先唸長篇分析，也不要反問我分鏡或算式是否無誤**）。只有圖片模糊看不清關鍵數字時才簡短確認；否則請直接用 2～3 句短口語啟動第 1 步引導。";
+        }
+        return "【直接開始】請直接用 2～3 句短口語啟動第 1 步引導。";
+      }
+      const forTheater = kind === "theater";
+      if (state.deliveryMode === "canvas") {
+        if (state.verifyFirst) {
+          return "【靜默自檢・直接呈現（最高原則）】請在你內部自行完成：① 逐字核對圖片中的題文、數字、上下標、正負號、分數線、小數點、單位與選項 ② 用兩種獨立方法交叉驗算所有中間數值與答案 ③ 檢查 SVG 座標留白與防暴雷順序。**嚴禁把長篇讀題文字、驗算草稿或分鏡規劃印出來，也絕對不要問我「分鏡與數字確認無誤嗎？」或要求我貼第 2 回合指令！** 只有當圖片真的模糊、被裁切缺條件而無法確定題意時，才停下來簡短問我；否則請" + (forTheater ? "立即透過 **Canvas 互動預覽**呈現四幕劇場（**不要在一般對話框貼出整段 HTML 原始碼**；若無法開啟 Canvas，直接自動降級為純對話圖解分鏡從第 1 幕開始引導）！" : "立即透過 **Canvas 互動預覽**呈現互動闖關動畫（**不要在一般對話框貼出整段 HTML 原始碼**；若無法開啟 Canvas，直接自動降級為純對話圖解分鏡從第 1 關開始引導）！");
+        }
+        return "【直接呈現】依圖片辨識題意並自行驗算後，立即透過 **Canvas 互動預覽**呈現動畫（不要在一般對話框貼出 HTML 原始碼；若無法開啟 Canvas，自動降級為純對話圖解分鏡從第 1 步開始）。";
+      }
+      // explicit code export mode
+      if (state.verifyFirst) {
+        return "【靜默自檢・直接執行（最高原則）】請在你內部自行完成：① 逐字核對圖片中的題文、數字、上下標、正負號、分數線、小數點、單位與選項 ② 用兩種獨立方法交叉驗算所有中間數值與答案 ③ 檢查 SVG 座標留白與防暴雷順序。**嚴禁把長篇讀題文字、驗算草稿或分鏡規劃印出來，也絕對不要問我「分鏡與數字確認無誤嗎？」或要求我貼第 2 回合指令！** 只有當圖片真的模糊、被裁切缺條件而無法確定題意時，才停下來簡短問我；否則請**現在就直接輸出完整可獨立執行的單檔 ```html ... ``` 程式碼**！";
+      }
+      return "【直接執行】依圖片辨識題意並自行驗算後，立刻輸出完整單檔 ```html ... ``` 程式碼，不要印出規劃文字，也不要反問我「確認無誤嗎？」。";
+    }
+
+    function buildTheaterPromptTurn1() {
+      const info = TIER_INFO[state.tier];
+      const selected = getSelectedObjects();
+      const hsLines = buildHighSchoolSpecBlock(false);
+      const lines = [];
+      lines.push("【師長／家長審題模式・第 1 回合】你是一位精通臺灣課綱與 SVG 動態視覺設計的數學家教，指導對象為【" + state.subgrade + "（" + info.name + "）】學生。");
+      lines.push("此模式供**老師或家長先審核題目與分鏡**，因此這回合**先不要寫 HTML**。（若使用者是學生本人，請改用單回合一鍵直出。）");
+      lines.push("");
+      if (state.targetPos.trim()) {
+        lines.push("【指定題目位置】請只看圖片中的「" + state.targetPos.trim() + "」，完全忽略其他題目或紅筆舊算式。");
+      }
+      lines.push("【任務 1：逐字核對題目】精簡列出讀到的題文、數字、上下標、負號、分數線、小數點、單位與選項（若有模糊處請標出並停下）。");
+      lines.push("【任務 2：雙重獨立驗算】用「兩種方法」交叉計算並標註正確答案，確認中間數值一致。");
+      if (hsLines.length) {
+        lines.push("");
+        lines.push(...hsLines);
+      }
+      lines.push("");
+      lines.push(...buildVisualSpecBlock(selected, info, true));
+      if (state.extraNote.trim()) {
+        lines.push("");
+        lines.push("【補充與想法】" + state.extraNote.trim());
+      }
+      lines.push("");
+      lines.push("【任務 3：極簡四幕分鏡與座標規劃】");
+      lines.push("1. 頂部單元膠囊、標題與上方藍框已知條件膠囊（2～4 個）。");
+      lines.push("2. 中層 SVG `viewBox` 尺寸與上下層座標區間（留白 >= 12px 不壓線）。");
+      lines.push("3. 第 1～4 幕各自：副標 / 橘色公式變化 / 引導提問 / 該幕哪些標籤先顯示「= ?」（不可同幕暴雷）。");
+      lines.push("");
+      lines.push("輸出後請簡短標註「以上供師長核對；確認無誤後可貼上第 2 回合指令呈現四幕劇場動畫。」");
+      return lines.join("\n");
+    }
+
+    function buildTheaterPromptTurn2() {
+      const info = TIER_INFO[state.tier];
+      const hsLines = buildHighSchoolSpecBlock(false);
+      const lines = [];
+      lines.push("師長審核完畢！請打造零 Bug、零重疊、Pro 級質感的**「四幕式方格紙數學劇場」互動播放器**。");
+      lines.push(getDeliveryActionLine(true));
+      if (state.deliveryMode === "canvas") {
+        lines.push(getFallbackRuleText(true));
+      }
+      lines.push("");
+      lines.push(...buildTheaterLayoutSpec());
+      lines.push("");
+      lines.push(...buildTheaterActsSpec());
+      if (hsLines.length) {
+        lines.push("");
+        lines.push(...hsLines);
+      }
+      lines.push("");
+      lines.push("【語氣與引導】" + info.tone + " " + HINT_DESC[state.hint]);
+      lines.push("");
+      if (state.proBoost) {
+        lines.push(...buildSafeEngineeringBlock(info, true));
+      } else {
+        lines.push("請確保 SVG 元素用 createElementNS 建立、標籤與線段留白 >= 12px。" + getDeliveryActionLine(true));
+      }
+      return lines.join("\n");
+    }
+
+    function buildTheaterSingleTurn() {
+      const info = TIER_INFO[state.tier];
+      const selected = getSelectedObjects();
+      const hsLines = buildHighSchoolSpecBlock(false);
+      const lines = [];
+      lines.push("你是一位精通臺灣課綱與 SVG 動態視覺設計的頂尖數學家教，指導對象為【" + state.subgrade + "（" + info.name + "）】學生。");
+      if (state.targetPos.trim()) {
+        lines.push("【指定題目位置】請只看圖片中的「" + state.targetPos.trim() + "」，完全忽略其他題目或紅筆舊算式。");
+      }
+      lines.push(buildDirectExecBlock("theater"));
+      if (state.deliveryMode === "canvas") {
+        lines.push("");
+        lines.push(getFallbackRuleText(true));
+      }
+      lines.push("");
+      lines.push("請呈現一個**零外部依賴的「四幕式方格紙數學劇場」互動播放器**（純 HTML + CSS + SVG + Vanilla JS，禁用任何 CDN），版面與互動如下：");
+      lines.push("");
+      lines.push(...buildTheaterLayoutSpec());
+      if (hsLines.length) {
+        lines.push("");
+        lines.push(...hsLines);
+      }
+      lines.push("");
+      lines.push(...buildVisualSpecBlock(selected, info, true));
+      if (state.extraNote.trim()) {
+        lines.push("");
+        lines.push("【學生補充與想法】" + state.extraNote.trim());
+      }
+      lines.push("");
+      lines.push(...buildTheaterActsSpec());
+      lines.push("");
+      lines.push("【語氣與引導】" + info.tone + " " + HINT_DESC[state.hint]);
+      lines.push("");
+      if (state.proBoost) {
+        lines.push(...buildSafeEngineeringBlock(info, true));
+      } else {
+        lines.push("請確保 SVG 元素用 createElementNS 建立、標籤與線段留白 >= 12px。" + getDeliveryActionLine(true));
+      }
+      return lines.join("\n");
+    }
+
+    function buildNonMathStepByStepPrompt() {
+      const subj = SUBJECTS[state.subject];
+      const info = TIER_INFO[state.tier];
+      const selected = getSelectedObjects();
+      const lines = [];
+      lines.push("你是一位精通臺灣 108 課綱的【" + state.subgrade + "（" + info.name + "）】【" + subj.name + "】家教。");
+      if (state.targetPos.trim()) {
+        lines.push("【指定題目位置】請只看我上傳圖片中的「" + state.targetPos.trim() + "」，完全忽略其他題目或舊筆跡。");
+      }
+      lines.push("【內部靜默讀題與查核】請先在你內部逐字讀完圖片中的題幹、表格、圖片／地圖資訊與所有選項，並確認正確觀念與答案。不要把長篇分析或最終答案直接印出來，只有圖片模糊缺字時才停下來簡短詢問我。");
+      lines.push("");
+      if (selected.length > 0) {
+        lines.push("【我最卡關的地方】");
+        selected.forEach((q, i) => lines.push((i + 1) + ". " + q.label + "（引導圖解重點：" + q.visual + "）"));
+      } else {
+        lines.push("【引導重點】請幫我從讀懂題幹關鍵字與條件開始，一步一步拆解這題。");
+      }
+      if (state.extraNote.trim()) {
+        lines.push("【補充我的想法或目前作答】" + state.extraNote.trim());
+      }
+      lines.push("");
+      lines.push("【Step by Step 蘇格拉底引導規則（嚴禁直接暴雷答案）】");
+      lines.push("1. 一次只推進 1 個小步驟：每次只給 1 句簡短提示＋1 個引導問題（附上 A / B / C 小選項讓我選），等我回答後再進到下一步。");
+      lines.push("2. 視覺整理輔助：依科目需要，適時用精簡表格、時間軸（──●──●──）、因果箭頭（原因 → 經過 → 結果）或關鍵句高亮，幫我看清結構。");
+      lines.push("3. 答錯時絕不給正解：只指出題幹裡的「關鍵線索句」或反問一個更簡單的問題，引導我自己發現哪裡想反了。");
+      lines.push("4. 全部完成後才做總結：等我自己答對最終答案後，再整理「核心觀念小卡＋其他選項為何錯" + (state.tier === "high" ? "（含高中 (A)～(E) 逐項排除）" : "") + "」。");
+      lines.push("5. " + info.tone + " " + HINT_DESC[state.hint]);
+      lines.push("");
+      lines.push("請現在直接從 **第 1 步（抓出題目關鍵條件或問詞）** 開始引導我！");
+      return lines.join("\n");
+    }
+
+    function syncSubjectUI() {
+      const isMath = state.subject === "math";
+      if (subjectRow) {
+        subjectRow.querySelectorAll(".subj-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.subj === state.subject);
+        });
+      }
+      if (subjNote) {
+        if (isMath) {
+          subjNote.classList.remove("show");
+          subjNote.textContent = "";
+        } else {
+          subjNote.classList.add("show");
+          subjNote.textContent = SUBJECTS[state.subject].note;
+        }
+      }
+      const step4Card = modeRow ? modeRow.closest(".card") : null;
+      if (step4Card) {
+        const titleEl = step4Card.querySelector(".card-title");
+        if (titleEl) {
+          titleEl.textContent = isMath
+            ? "4. 選擇Gemini解題顯示模式與動畫風格"
+            : "4. 提示難度與補充說明（非數學科自動採 Step by Step 純對話）";
+        }
+      }
+      const hideForNonMath = [modeRow, deliveryBox, theaterPanel];
+      hideForNonMath.forEach(el => {
+        if (el) el.style.display = isMath ? "" : "none";
+      });
+      if (styleRow) styleRow.style.display = isMath ? "" : "none";
+      const canvasHow = document.getElementById("canvasHowRow");
+      if (canvasHow) canvasHow.style.display = isMath ? "" : "none";
+    }
+
+    function buildPromptTurn1() {
+      if (state.subject !== "math") return buildNonMathStepByStepPrompt();
+      if (state.mode === "theater") {
+        return state.theaterTurns === 2 ? buildTheaterPromptTurn1() : buildTheaterSingleTurn();
+      }
+
+      const info = TIER_INFO[state.tier];
+      const selected = getSelectedObjects();
+      const hsLines = buildHighSchoolSpecBlock(state.mode === "voice");
+      const lines = [];
+
+      if (state.mode === "twoturn") {
+        lines.push("【師長／家長審題模式・第 1 回合】你是一位精通臺灣課綱與 SVG 動態視覺設計的數學家教，指導對象為【" + state.subgrade + "（" + info.name + "）】學生。");
+        lines.push("此模式供**老師或家長先審核題目與互動關卡藍圖**，因此這回合**先不要寫 HTML**。（若使用者是學生本人，請改用「劇場播放」或「互動闖關」一鍵直出。）");
+        lines.push("");
+        if (state.targetPos.trim()) {
+          lines.push("【指定題目位置】請只看圖片中的「" + state.targetPos.trim() + "」，完全忽略其他題目或紅筆舊算式。");
+        }
+        lines.push("【任務 1：逐字核對題目】精簡列出讀到的題文、數字、上下標、負號、分數線、小數點、單位與附圖條件（若有模糊處請停下說明）。");
+        lines.push("【任務 2：雙重獨立驗算（供師長核對，不可暴雷進學生互動畫面）】用「兩種獨立解法」交叉計算，確認中間數字與答案一致。");
+        if (state.noSpoiler) {
+          lines.push("【重要原則】未來給學生的互動頁面必須**隱藏最終答案**，通關後才揭曉完整解法。");
+        }
+        if (hsLines.length) {
+          lines.push("");
+          lines.push(...hsLines);
+        }
+        lines.push("");
+        lines.push(...buildVisualSpecBlock(selected, info, false));
+        if (state.extraNote.trim()) {
+          lines.push("");
+          lines.push("【補充與想法】" + state.extraNote.trim());
+        }
+        lines.push("");
+        lines.push("【任務 3：極簡互動關卡藍圖】");
+        lines.push("- SVG 畫布大小（如 `viewBox='0 0 420 260'`）與各物件座標區域規劃（留白 >=12px 確保不重疊）");
+        lines.push("- 3～4 個關卡的腳本（每關：提問句 / 選項 / 答錯時的圖形高亮提示 / 答對後的動畫變化 / 雙表徵同步數字）");
+        lines.push("- 這題最容易踩的 1 個迷思陷阱如何設計成其中一關");
+        lines.push("");
+        lines.push("輸出後請簡短標註「以上供師長核對；確認無誤後可貼上第 2 回合指令呈現互動動畫。」");
+        return lines.join("\n");
+      }
+
+      if (state.mode === "html") {
+        lines.push("你是一位精通臺灣課綱與 SVG 動態視覺設計的頂尖數學家教，指導對象為【" + state.subgrade + "（" + info.name + "）】學生。");
+        if (state.targetPos.trim()) {
+          lines.push("【指定題目位置】請只看圖片中的「" + state.targetPos.trim() + "」，忽略其他題目或紅筆舊算式。");
+        }
+        lines.push(buildDirectExecBlock("html"));
+        if (state.deliveryMode === "canvas") {
+          lines.push(getFallbackRuleText(false));
+        }
+        lines.push("請製作一個包含完整題文、SVG 動態圖解與 3～4 關互動問答的**零外部依賴互動網頁**。" + getDeliveryActionLine(false));
+        if (state.noSpoiler) {
+          lines.push("【禁止暴雷】互動介面必須隱藏最終答案，答對所有關卡後才顯示完整算式與答案回顧。");
+        }
+        if (hsLines.length) {
+          lines.push("");
+          lines.push(...hsLines);
+        }
+        lines.push("");
+        lines.push(...buildVisualSpecBlock(selected, info, false));
+        if (state.extraNote.trim()) {
+          lines.push("");
+          lines.push("【學生補充與想法】" + state.extraNote.trim());
+        }
+        lines.push("");
+        lines.push("【教學引導設定】");
+        lines.push("- " + info.tone);
+        lines.push("- " + HINT_DESC[state.hint]);
+        lines.push("- " + STYLE_DESC[state.style]);
+        if (state.proBoost) {
+          lines.push("");
+          lines.push(...buildSafeEngineeringBlock(info, false));
+        } else {
+          lines.push("- 零外部依賴（純 HTML/CSS/SVG/JS），適合手機直式閱讀且按鈕單行橫向並排。" + getDeliveryActionLine(false));
+        }
+        return lines.join("\n");
+      }
+
+      if (state.mode === "chatvisual") {
+        lines.push("你是一位擅長純文字＋結構化圖解的臺灣數學家教，指導對象為【" + state.subgrade + "（" + info.name + "）】學生。");
+        lines.push("【免開網頁模式】請直接在對話視窗裡，打造**有如動畫分鏡般的視覺解題體驗**（不要只給純文字算式！）。");
+        if (state.targetPos.trim()) {
+          lines.push("【指定題目位置】請只看圖片中的「" + state.targetPos.trim() + "」，忽略其他題目。");
+        }
+        lines.push(buildDirectExecBlock("chatvisual"));
+        if (state.noSpoiler) {
+          lines.push("【禁止暴雷】一次只問 1 個小問題，等我回覆後才畫下一格分鏡並推進下一步。");
+        }
+        if (hsLines.length) {
+          lines.push("");
+          lines.push(...hsLines);
+        }
+        lines.push("");
+        lines.push(...buildVisualSpecBlock(selected, info, false));
+        if (state.extraNote.trim()) {
+          lines.push("");
+          lines.push("【學生補充與想法】" + state.extraNote.trim());
+        }
+        lines.push("");
+        lines.push("【對話圖解視覺規範（媲美動畫感）】");
+        lines.push("1. 每一步都先用**等寬程式碼區塊畫出精準 ASCII / Unicode 比例示意圖**（例如數線區間 `[---|μ-σ===μ===μ+σ|---]`、單位圓座標象限、向量投影示意、樹狀面積表）。");
+        lines.push("2. 用「🎬 畫面變化：…」一句話描述物件怎麼移動／變形／發亮，幫助學生在腦中播動畫。");
+        lines.push(state.tier === "high"
+          ? "3. 用 **A / B / C（或多選選項）**讓我選，答錯時只高亮圖示與條件限制再反問。"
+          : "3. 用 **A / B / C 三個簡短選項**讓我選，答錯時只高亮圖示提示再反問。");
+        lines.push("4. " + info.tone + " " + HINT_DESC[state.hint]);
+        lines.push("5. 全部通關後，再附上「完整分鏡回顧」與「避開陷阱小卡」。");
+        return lines.join("\n");
+      }
+
+      // voice mode
+      lines.push("接下來我會用 **Gemini Live 語音（或麥克風）** 邊看題目邊跟你對話，指導對象是【" + state.subgrade + "（" + info.name + "）】學生。");
+      if (state.targetPos.trim()) {
+        lines.push("請只專注在圖片中的「" + state.targetPos.trim() + "」，忽略其他題目。");
+      }
+      lines.push(buildDirectExecBlock("voice"));
+      if (state.noSpoiler) {
+        lines.push("絕對不要直接唸出最後答案，也不要一次講超過 3 句。");
+      }
+      if (hsLines.length) {
+        lines.push("");
+        lines.push(...hsLines);
+      }
+      lines.push("");
+      if (selected.length > 0) {
+        lines.push("【我卡關的地方】" + selected.map(q => q.label).join("；"));
+        lines.push("【口頭引導重點】" + selected.map(q => "引導我在紙上畫「" + q.visual + "」").join("；"));
+      } else {
+        lines.push("【口頭引導重點】請引導我在草稿紙上自己畫出最適合的圖形（如：" + info.defaultVisual + "）。");
+      }
+      if (state.extraNote.trim()) lines.push("【補充想法】" + state.extraNote.trim());
+      lines.push("");
+      lines.push("【語音互動規則】");
+      lines.push("1. 每次回覆控制在 2～3 句短口語，適合直接唸出來聽。");
+      lines.push("2. 用「你現在試著在紙上畫…，畫好跟我說看到了什麼？」的方式互動。");
+      lines.push("3. " + info.tone + " " + HINT_DESC[state.hint]);
+      return lines.join("\n");
+    }
+
+    function buildPromptTurn2() {
+      if (state.mode === "theater") {
+        return buildTheaterPromptTurn2();
+      }
+      const info = TIER_INFO[state.tier];
+      const selected = getSelectedObjects();
+      const hsLines = buildHighSchoolSpecBlock(false);
+      const lines = [];
+      lines.push("師長審核完畢！現在請打造零 Bug、Pro 級質感的**互動數學圖解動畫闖關頁面**。");
+      lines.push(getDeliveryActionLine(false));
+      if (state.deliveryMode === "canvas") {
+        lines.push(getFallbackRuleText(false));
+      }
+      lines.push("");
+      lines.push("【互動與教學要求】");
+      lines.push("- 嚴格依照上一回合鎖定的題目數字、雙重驗算結果與 3～4 關腳本製作，**隱藏最終答案**直到全部關卡通關才顯示完整雙解法回顧。");
+      lines.push("- " + info.tone);
+      lines.push("- " + HINT_DESC[state.hint]);
+      lines.push("- " + STYLE_DESC[state.style]);
+      if (selected.length > 0) {
+        lines.push("- 必須實作對應的互動控制：" + selected.map(q => q.control).join("、") + "。");
+      } else {
+        lines.push("- 必須實作對應的互動控制：" + info.defaultControl + "。");
+      }
+      if (hsLines.length) {
+        lines.push("");
+        lines.push(...hsLines);
+      }
+      lines.push("");
+      if (state.proBoost) {
+        lines.push(...buildSafeEngineeringBlock(info, false));
+      } else {
+        lines.push("【程式要求】純 HTML/CSS/SVG/JS 零外部依賴，手機直式清晰不換行，含「重播動畫」與錯誤高亮提示。");
+      }
+      lines.push("");
+      lines.push(getDeliveryActionLine(false));
+      return lines.join("\n");
+    }
+
+    function syncDeliveryUI() {
+      const showDelivery = ["theater", "html", "twoturn"].includes(state.mode);
+      deliveryBox.style.display = showDelivery ? "block" : "none";
+      const isCode = state.deliveryMode === "code";
+      deliveryBox.classList.toggle("code-mode", isCode);
+      deliveryRow.querySelectorAll(".seg-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.delivery === state.deliveryMode);
+      });
+      deliveryLabel.style.color = isCode ? "#3730A3" : "#065F46";
+      deliveryHint.innerHTML = isCode
+        ? "💾 <strong>原始碼模式：</strong>明確要求 Gemini 輸出完整單檔 HTML 程式碼區塊，方便您按右上角「↓」下載存檔或貼入 Google Sites／GitHub Pages。"
+        : "💡 <strong>Canvas 預覽模式（預設）：</strong>請先在 Gemini 輸入框「＋」工具選單開啟 <strong>Canvas</strong>；若目前介面沒有 Canvas，Prompt 會命令 Gemini <strong>不貼程式碼</strong>，自動降級為純對話圖解分鏡！";
+      if (theaterTurn1Sub) {
+        theaterTurn1Sub.textContent = isCode ? "AI 自檢後直接生 HTML" : "自檢後開 Canvas／降級圖解";
+      }
+      if (outputTipNote) {
+        outputTipNote.innerHTML = isCode
+          ? "<strong>原始碼下載用法：</strong>上傳裁切完整的單題圖片＋貼上上方 Prompt → Gemini 靜默驗算後直接吐出 <code>HTML</code> 區塊 → 點程式碼區塊右上角「<strong>↓</strong>」下載存檔，雙擊即可用瀏覽器開啟操作！"
+          : "<strong>學生一鍵用法（v7）：</strong>① 先在 Gemini 輸入框「＋」工具選單開啟 <strong>Canvas</strong>（沒看到也沒關係）→ ② 上傳裁切完整的單題圖片（確認<strong>左邊題號與首字沒被切掉</strong>）並貼上 Prompt → ③ 有 Canvas 就直接顯示互動動畫；沒 Canvas 會<strong>自動降級為純對話圖解分鏡</strong>，不丟一堆程式碼嚇到學生。";
+      }
+    }
+
+    function syncTheaterUI() {
+      const isTheater = state.mode === "theater";
+      theaterPanel.classList.toggle("show", isTheater);
+      theaterTurnsRow.querySelectorAll(".seg-btn").forEach(b => {
+        b.classList.toggle("active", Number(b.dataset.tturns) === state.theaterTurns);
+      });
+      theaterSecRow.querySelectorAll(".seg-btn").forEach(b => {
+        b.classList.toggle("active", Number(b.dataset.tsec) === state.theaterSec);
+      });
+      copyBtn.classList.toggle("theater-primary", isTheater);
+      bottomCopyBtn.classList.toggle("theater-primary", isTheater);
+      turnExplain.classList.toggle("theater-exp", isTheater);
+      turnTabs.querySelectorAll(".turn-tab").forEach(t => {
+        t.classList.toggle("theater-tab", isTheater);
+      });
+    }
+
+    function syncOutput() {
+      syncHighUI();
+      syncSubjectUI();
+      if (state.subject !== "math") {
+        turnTabs.style.display = "none";
+        const subjName = SUBJECTS[state.subject].name;
+        turnExplain.textContent = "✅ 全科 Step by Step 模式（" + subjName + "）：上傳題目圖片並貼上即可，AI 會一次只問 1 步，不直接暴雷答案！";
+        promptOutput.value = state.editedTurn1 ? state.customTurn1 : buildNonMathStepByStepPrompt();
+        promptModeBadge.textContent = "📚 " + subjName + "・Step by Step";
+        copyBtn.textContent = "📋 複製 " + subjName + " Prompt";
+        bottomCopyBtn.textContent = "📋 複製 " + subjName + " Prompt";
+        promptLenText.textContent = "長度：" + promptOutput.value.length + " 字";
+        return;
+      }
+      syncDeliveryUI();
+      syncTheaterUI();
+      const twoTurn = isTwoTurnActive();
+      const isTheater = state.mode === "theater";
+      const tierTag = state.tier === "high" ? "🎓 高中・" : "";
+      turnTabs.style.display = twoTurn ? "grid" : "none";
+
+      if (twoTurn) {
+        turnTabs.querySelectorAll(".turn-tab").forEach(t => {
+          t.classList.toggle("active", Number(t.dataset.turn) === state.activeTurn);
+        });
+        if (state.activeTurn === 1) {
+          turnExplain.textContent = isTheater
+            ? "⚠️ 師長審題模式（第 1 回合）：僅供老師／家長先檢查分鏡；若給學生使用，請切回上方「⚡ 一鍵直出」讓 AI 自己檢查直接執行！"
+            : "⚠️ 師長審題模式（第 1 回合）：僅供老師／家長先檢查關卡藍圖；若給學生使用，請切回「劇場播放」或「互動闖關」直接輸出！";
+          promptOutput.value = state.editedTurn1 ? state.customTurn1 : buildPromptTurn1();
+          promptModeBadge.textContent = tierTag + (isTheater ? "師長審題・劇場第 1 回合" : "師長審題・第 1 回合");
+          copyBtn.textContent = "📋 複製審題第 1 回合";
+          bottomCopyBtn.textContent = "📋 審題第 1 回合";
+        } else {
+          turnExplain.textContent = isTheater
+            ? (state.deliveryMode === "canvas"
+                ? "👉 師長審題模式（第 2 回合）：核對完分鏡後貼上，於 Canvas 直接呈現四幕劇場（無 Canvas 自動降級純對話）。"
+                : "👉 師長審題模式（第 2 回合）：核對完分鏡後貼上，輸出完整四幕劇場 HTML 程式碼供下載。")
+            : (state.deliveryMode === "canvas"
+                ? "👉 師長審題模式（第 2 回合）：核對完藍圖後貼上，於 Canvas 直接呈現互動闖關（無 Canvas 自動降級純對話）。"
+                : "👉 師長審題模式（第 2 回合）：核對完藍圖後貼上，輸出完整互動闖關 HTML 程式碼供下載。");
+          promptOutput.value = state.editedTurn2 ? state.customTurn2 : buildPromptTurn2();
+          promptModeBadge.textContent = tierTag + (isTheater ? "師長審題・劇場第 2 回合" : "師長審題・第 2 回合");
+          copyBtn.textContent = "📋 複製審題第 2 回合";
+          bottomCopyBtn.textContent = "📋 審題第 2 回合";
+        }
+      } else {
+        const isCanvas = state.deliveryMode === "canvas";
+        const modeNames = {
+          theater: isCanvas ? "🎭 劇場・Canvas 預覽" : "🎭 劇場・HTML 原始碼",
+          html: isCanvas ? "⚡ 闖關・Canvas 預覽" : "⚡ 闖關・HTML 原始碼",
+          chatvisual: "純對話・直接圖解",
+          voice: "Live 語音伴學"
+        };
+        turnExplain.textContent = isTheater
+          ? (isCanvas
+              ? "✅ 學生預設：請在 Gemini「＋」開啟 Canvas 後貼上。有 Canvas 就直接播四幕劇場；沒 Canvas 自動降級純對話圖解，絕不吐整段原始碼！"
+              : "💾 原始碼模式：適合老師／家長存檔用。Gemini 靜默驗算後直接輸出單檔 HTML 程式碼區塊供下載。")
+          : state.mode === "html"
+            ? (isCanvas
+                ? "✅ 學生預設：有 Canvas 就直接開 3～4 關互動動畫；沒 Canvas 自動降級純對話圖解，絕不吐整段原始碼！"
+                : "💾 原始碼模式：Gemini 靜默驗算後直接輸出 3～4 關互動闖關 HTML 程式碼區塊供下載。")
+            : state.mode === "chatvisual"
+              ? "✅ 免開網頁：Gemini 自行驗算後立刻從第 1 關 ASCII 圖解＋選項開始引導，不先印長篇草稿。"
+              : "✅ 語音伴學：Gemini 讀題後直接以 2～3 句短口語啟動第 1 步引導，引導學生在紙上畫圖。";
+        promptOutput.value = state.editedTurn1 ? state.customTurn1 : buildPromptTurn1();
+        promptModeBadge.textContent = tierTag + modeNames[state.mode];
+        copyBtn.textContent = isTheater ? "📋 複製劇場 Prompt" : "📋 一鍵複製 Prompt";
+        bottomCopyBtn.textContent = isTheater ? "📋 複製劇場 Prompt" : "📋 複製 Prompt";
+      }
+
+      promptLenText.textContent = "長度：" + promptOutput.value.length + " 字" + (state.proBoost ? "（已注入 Pro 強效指令）" : "");
+    }
+
+    function renderRescueKit() {
+      rescueGrid.innerHTML = "";
+      RESCUE_PACK.forEach(item => {
+        const row = document.createElement("div");
+        let extraCls = "";
+        if (item.isNoCode) extraCls = " rescue-nocode";
+        else if (item.isExec) extraCls = " rescue-exec";
+        else if (item.isTheater) extraCls = " rescue-theater";
+        else if (item.isHigh) extraCls = " rescue-high";
+        row.className = "rescue-item" + extraCls;
+        const info = document.createElement("div");
+        info.className = "rescue-info";
+        const name = document.createElement("div");
+        name.className = "rescue-name";
+        name.textContent = item.name;
+        const sub = document.createElement("div");
+        sub.className = "rescue-sub";
+        sub.textContent = item.sub;
+        info.appendChild(name);
+        info.appendChild(sub);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "rescue-copy-btn";
+        btn.textContent = "複製指令";
+        btn.addEventListener("click", () => copyText(item.text, "已複製「" + item.name.replace(/^[^\s]+\s*/, "") + "」救援指令！"));
+        row.appendChild(info);
+        row.appendChild(btn);
+        rescueGrid.appendChild(row);
+      });
+    }
+
+    function switchTier(newTier) {
+      if (state.tier === newTier) return;
+      state.tier = newTier;
+      state.subgrade = DEFAULT_SUBGRADE[newTier] || SUBGRADES[newTier][0];
+      state.selectedIds = [];
+      state.category = "全部";
+      state.search = "";
+      searchInput.value = "";
+      state.editedTurn1 = false;
+      state.editedTurn2 = false;
+      body.setAttribute("data-tier", newTier);
+      tierBtns.forEach(b => b.classList.toggle("active", b.dataset.tier === newTier));
+      if (newTier === "high") {
+        showToast("🎓 已切換至高中階段！已展開數A/數B/學測/分科與定義域選項");
+      }
+      savePrefs();
+      renderSubgrades();
+      renderCategories();
+      renderSelectedTray();
+      renderQuestions();
+      syncOutput();
+      if (typeof drawCropOverlay === "function" && cropState && cropState.img) drawCropOverlay();
+    }
+
+    // Event bindings
+    proBoostChk.checked = state.proBoost;
+    proBoostChk.addEventListener("change", () => {
+      state.proBoost = proBoostChk.checked;
+      state.editedTurn1 = false;
+      state.editedTurn2 = false;
+      savePrefs();
+      syncOutput();
+      showToast(state.proBoost ? "⚡ 已開啟 Pro 級強效防錯指令" : "已切換為精簡版指令");
+    });
+
+    tierBtns.forEach(btn => btn.addEventListener("click", () => switchTier(btn.dataset.tier)));
+    if (subjectRow) {
+      subjectRow.querySelectorAll(".subj-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.subj;
+          if (state.subject === next) return;
+          state.subject = next;
+          state.selectedIds = [];
+          state.category = "全部";
+          state.search = "";
+          searchInput.value = "";
+          state.editedTurn1 = false;
+          state.editedTurn2 = false;
+          searchInput.placeholder = next === "math"
+            ? (SEARCH_PLACEHOLDERS[state.tier] || SEARCH_PLACEHOLDERS.mid)
+            : SUBJECTS[next].placeholder;
+          savePrefs();
+          renderCategories();
+          renderSelectedTray();
+          renderQuestions();
+          syncOutput();
+          showToast(next === "math" ? "已切回數學（80 題 SVG 劇場模式）" : "已切換至「" + SUBJECTS[next].name + "」Step by Step 引導模式");
+        });
+      });
+    }
+    searchInput.addEventListener("input", () => { state.search = searchInput.value; renderQuestions(); });
+
+    recommendBtn.addEventListener("click", () => {
+      const list = getCurrentList();
+      const cats = Array.from(new Set(list.map(q => q.cat))).sort(() => Math.random() - 0.5);
+      const picked = [];
+      for (const c of cats) {
+        if (picked.length >= 2) break;
+        const pool = list.filter(q => q.cat === c);
+        if (pool.length) picked.push(pool[Math.floor(Math.random() * pool.length)].id);
+      }
+      state.selectedIds = picked;
+      state.editedTurn1 = false;
+      state.editedTurn2 = false;
+      renderSelectedTray();
+      renderQuestions();
+      syncOutput();
+      showToast(state.tier === "high" ? "已隨機挑選 2 題高中高頻考點與 SVG 藍圖！" : "已隨機挑選 2 題高頻卡點與 SVG 藍圖！");
+    });
+
+    clearSelBtn.addEventListener("click", () => {
+      state.selectedIds = [];
+      state.editedTurn1 = false;
+      state.editedTurn2 = false;
+      renderSelectedTray();
+      renderQuestions();
+      syncOutput();
+      showToast("已清除已選問題");
+    });
+
+    function bindGroup(rowEl, key, attr) {
+      rowEl.querySelectorAll(".seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset[attr] === state[key]);
+        btn.addEventListener("click", () => {
+          state[key] = btn.dataset[attr];
+          rowEl.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+          if (key === "mode") {
+            state.activeTurn = 1;
+            if (state.mode === "theater") {
+              state.style = "theater";
+              styleRow.querySelectorAll(".seg-btn").forEach(sb => {
+                sb.classList.toggle("active", sb.dataset.style === "theater");
+              });
+              showToast("🎭 已切換至「四幕劇場（一鍵直出）」！");
+            }
+          }
+          state.editedTurn1 = false;
+          state.editedTurn2 = false;
+          savePrefs();
+          syncOutput();
+        });
+      });
+    }
+    bindGroup(modeRow, "mode", "mode");
+    bindGroup(hintRow, "hint", "hint");
+    bindGroup(styleRow, "style", "style");
+    bindGroup(hsTrackRow, "hsTrack", "hstrack");
+    bindGroup(hsGoalRow, "hsGoal", "hsgoal");
+
+    hsDomainChk.addEventListener("change", () => { state.hsDomain = hsDomainChk.checked; state.editedTurn1 = false; state.editedTurn2 = false; savePrefs(); syncOutput(); });
+    hsLatexChk.addEventListener("change", () => { state.hsLatex = hsLatexChk.checked; state.editedTurn1 = false; state.editedTurn2 = false; savePrefs(); syncOutput(); });
+    hsMultiChk.addEventListener("change", () => { state.hsMulti = hsMultiChk.checked; state.editedTurn1 = false; state.editedTurn2 = false; savePrefs(); syncOutput(); });
+    hsApproxChk.addEventListener("change", () => { state.hsApprox = hsApproxChk.checked; state.editedTurn1 = false; state.editedTurn2 = false; savePrefs(); syncOutput(); });
+
+    deliveryRow.querySelectorAll(".seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.deliveryMode = btn.dataset.delivery;
+        state.editedTurn1 = false;
+        state.editedTurn2 = false;
+        savePrefs();
+        syncOutput();
+        showToast(state.deliveryMode === "canvas"
+          ? "🖥️ 已切換：Canvas 預覽＋無預覽自動降級純對話"
+          : "💾 已切換：輸出 HTML 原始碼（供下載存檔）");
+      });
+    });
+
+    theaterTurnsRow.querySelectorAll(".seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.theaterTurns = Number(btn.dataset.tturns);
+        state.activeTurn = 1;
+        state.editedTurn1 = false;
+        state.editedTurn2 = false;
+        savePrefs();
+        syncOutput();
+      });
+    });
+
+    theaterSecRow.querySelectorAll(".seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.theaterSec = Number(btn.dataset.tsec);
+        state.editedTurn1 = false;
+        state.editedTurn2 = false;
+        savePrefs();
+        syncOutput();
+      });
+    });
+
+    turnTabs.querySelectorAll(".turn-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        state.activeTurn = Number(tab.dataset.turn);
+        syncOutput();
+      });
+    });
+
+    targetPosInput.addEventListener("input", () => { state.targetPos = targetPosInput.value; state.editedTurn1 = false; syncOutput(); });
+    extraNoteInput.addEventListener("input", () => { state.extraNote = extraNoteInput.value; state.editedTurn1 = false; syncOutput(); });
+    verifyFirstChk.addEventListener("change", () => { state.verifyFirst = verifyFirstChk.checked; state.editedTurn1 = false; syncOutput(); });
+    noSpoilerChk.addEventListener("change", () => { state.noSpoiler = noSpoilerChk.checked; state.editedTurn1 = false; state.editedTurn2 = false; syncOutput(); });
+    safeSvgChk.addEventListener("change", () => { state.safeSvg = safeSvgChk.checked; state.editedTurn1 = false; state.editedTurn2 = false; syncOutput(); });
+
+    promptOutput.addEventListener("input", () => {
+      if (isTwoTurnActive() && state.activeTurn === 2) {
+        state.editedTurn2 = true;
+        state.customTurn2 = promptOutput.value;
+      } else {
+        state.editedTurn1 = true;
+        state.customTurn1 = promptOutput.value;
+      }
+      promptLenText.textContent = "長度：" + promptOutput.value.length + " 字（已手動微調）";
+    });
+
+    resetPromptBtn.addEventListener("click", () => {
+      state.editedTurn1 = false;
+      state.editedTurn2 = false;
+      syncOutput();
+      showToast("已還原自動組合的 Prompt");
+    });
+
+    // Dual-mode copy (Clipboard API + textarea execCommand fallback for Google Sites iframe / iOS Safari)
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:-9999px;left:-9999px;opacity:0;";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    async function copyText(text, successMsg) {
+      const cleaned = (text || "").trim();
+      if (!cleaned) return;
+      let ok = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(cleaned);
+          ok = true;
+        } catch (e) {
+          ok = fallbackCopy(cleaned);
+        }
+      } else {
+        ok = fallbackCopy(cleaned);
+      }
+      if (ok) {
+        showToast(successMsg);
+      } else {
+        promptOutput.focus();
+        promptOutput.select();
+        showToast("已全選文字，請長按或按 Ctrl+C 複製");
+      }
+    }
+
+    function copyCurrentPrompt() {
+      const twoTurn = isTwoTurnActive();
+      const msg = (twoTurn && state.activeTurn === 1)
+        ? "✅ 已複製師長審題第 1 回合！確認完再回來複製第 2 回合"
+        : (twoTurn && state.activeTurn === 2)
+          ? "✅ 已複製師長審題第 2 回合！貼回同一個對話呈現動畫"
+          : state.deliveryMode === "canvas" && ["theater", "html"].includes(state.mode)
+            ? "✅ 已複製 Canvas 預覽 Prompt！貼到 Gemini 上傳題圖（無 Canvas 會自動改純對話）"
+            : "✅ 已複製直出 Prompt！貼到 Gemini 並上傳題圖就會直接生成";
+      copyText(promptOutput.value, msg);
+    }
+
+    copyBtn.addEventListener("click", copyCurrentPrompt);
+    bottomCopyBtn.addEventListener("click", copyCurrentPrompt);
+    jumpOutputBtn.addEventListener("click", () => outputSection.scrollIntoView({ behavior: "smooth", block: "start" }));
+
+    window.addEventListener("scroll", () => topBtn.classList.toggle("show", window.scrollY > 360), { passive: true });
+    topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+
+    // =========================================================
+    // v5 Image Cropper Studio (Select / Paste / Drag / Rotate / Tilt / Enhance / Download / Copy)
+    // =========================================================
+    const cropSection = document.getElementById("cropSection");
+    const cropBody = document.getElementById("cropBody");
+    const cropCollapseBtn = document.getElementById("cropCollapseBtn");
+    const cropStatusBadge = document.getElementById("cropStatusBadge");
+    const cropFileInput = document.getElementById("cropFileInput");
+    const cropCamInput = document.getElementById("cropCamInput");
+    const cropDropzone = document.getElementById("cropDropzone");
+    const cropPickFileBtn = document.getElementById("cropPickFileBtn");
+    const cropPickCamBtn = document.getElementById("cropPickCamBtn");
+    const cropEditor = document.getElementById("cropEditor");
+    const cropCanvas = document.getElementById("cropCanvas");
+    const cropCtx = cropCanvas.getContext("2d");
+    const cropRotLeftBtn = document.getElementById("cropRotLeftBtn");
+    const cropRotRightBtn = document.getElementById("cropRotRightBtn");
+    const cropFullBtn = document.getElementById("cropFullBtn");
+    const cropReplaceBtn = document.getElementById("cropReplaceBtn");
+    const cropAngleSlider = document.getElementById("cropAngleSlider");
+    const cropAngleVal = document.getElementById("cropAngleVal");
+    const cropAngleResetBtn = document.getElementById("cropAngleResetBtn");
+    const cropMarginChk = document.getElementById("cropMarginChk");
+    const cropEnhBtns = document.querySelectorAll(".crop-enh-btn");
+    const cropPreviewImg = document.getElementById("cropPreviewImg");
+    const cropDimBadge = document.getElementById("cropDimBadge");
+    const cropDownloadBtn = document.getElementById("cropDownloadBtn");
+    const cropCopyImgBtn = document.getElementById("cropCopyImgBtn");
+    const cropClearBtn = document.getElementById("cropClearBtn");
+    const cropNextStepBtn = document.getElementById("cropNextStepBtn");
+    const tierSection = document.getElementById("tierSection");
+
+    const cropState = {
+      img: null,
+      imgObjUrl: null,
+      previewObjUrl: null,
+      baseRot: 0,        // 0, 90, 180, 270
+      fineAngle: 0,      // -15 .. +15 deg
+      enhance: "orig",   // "orig" | "bright" | "gray"
+      addMargin: true,
+      rect: { x: 0.08, y: 0.1, w: 0.84, h: 0.8 }, // normalized [0..1] on rotated bounding box
+      collapsed: false,
+      drag: null,        // { mode, startX, startY, startRect }
+      previewCanvas: null,
+      cssW: 320,
+      cssH: 240,
+      dpr: 1,
+      exportTimer: null,
+      lastBlob: null,
+      lastW: 0,
+      lastH: 0
+    };
+
+    function clampNum(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function getRotatedBounds(sw, sh, totalDeg) {
+      const rad = (totalDeg * Math.PI) / 180;
+      const c = Math.abs(Math.cos(rad));
+      const s = Math.abs(Math.sin(rad));
+      return {
+        rad: rad,
+        rw: c * sw + s * sh,
+        rh: s * sw + c * sh
+      };
+    }
+
+    function applyEnhancementToCanvas(canvasEl, mode) {
+      if (mode === "orig") return;
+      const ctx = canvasEl.getContext("2d");
+      if (!ctx) return;
+      const w = canvasEl.width;
+      const h = canvasEl.height;
+      if (!w || !h) return;
+      try {
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        if (mode === "bright") {
+          for (let i = 0; i < d.length; i += 4) {
+            let r = (d[i] - 128) * 1.22 + 128 + 16;
+            let g = (d[i + 1] - 128) * 1.22 + 128 + 16;
+            let b = (d[i + 2] - 128) * 1.22 + 128 + 16;
+            d[i] = r < 0 ? 0 : r > 255 ? 255 : r;
+            d[i + 1] = g < 0 ? 0 : g > 255 ? 255 : g;
+            d[i + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+          }
+        } else if (mode === "gray") {
+          for (let i = 0; i < d.length; i += 4) {
+            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            let v = (lum - 145) * 1.55 + 150;
+            v = v < 0 ? 0 : v > 255 ? 255 : v;
+            d[i] = v;
+            d[i + 1] = v;
+            d[i + 2] = v;
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+      } catch (e) {
+        // Fallback: leave canvas untouched if getImageData fails
+      }
+    }
+
+    function rebuildRotatedPreviewBuffer() {
+      if (!cropState.img) return;
+      const sw = cropState.img.naturalWidth || cropState.img.width;
+      const sh = cropState.img.naturalHeight || cropState.img.height;
+      const totalDeg = cropState.baseRot + cropState.fineAngle;
+      const { rad, rw, rh } = getRotatedBounds(sw, sh, totalDeg);
+
+      // Keep working buffer fast & sharp for mobile dragging (max side 1280px)
+      const maxBuf = 1280;
+      const scale = Math.min(1, maxBuf / Math.max(rw, rh));
+      const bw = Math.max(1, Math.round(rw * scale));
+      const bh = Math.max(1, Math.round(rh * scale));
+
+      const buf = document.createElement("canvas");
+      buf.width = bw;
+      buf.height = bh;
+      const bctx = buf.getContext("2d");
+      bctx.fillStyle = "#FFFFFF";
+      bctx.fillRect(0, 0, bw, bh);
+      bctx.save();
+      bctx.translate(bw / 2, bh / 2);
+      bctx.rotate(rad);
+      bctx.scale(scale, scale);
+      bctx.drawImage(cropState.img, -sw / 2, -sh / 2, sw, sh);
+      bctx.restore();
+
+      applyEnhancementToCanvas(buf, cropState.enhance);
+      cropState.previewCanvas = buf;
+    }
+
+    function resizeCropDisplayCanvas() {
+      if (!cropState.previewCanvas) return;
+      const wrap = cropCanvas.parentElement;
+      const availW = Math.max(220, (wrap ? wrap.clientWidth : 340) - 16);
+      const maxH = window.innerHeight < 700 ? 340 : 440;
+      const pw = cropState.previewCanvas.width;
+      const ph = cropState.previewCanvas.height;
+      const fitScale = Math.min(availW / pw, maxH / ph, 1.5);
+      const cssW = Math.max(180, Math.round(pw * fitScale));
+      const cssH = Math.max(120, Math.round(ph * fitScale));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      cropState.cssW = cssW;
+      cropState.cssH = cssH;
+      cropState.dpr = dpr;
+      cropCanvas.style.width = cssW + "px";
+      cropCanvas.style.height = cssH + "px";
+      cropCanvas.width = Math.round(cssW * dpr);
+      cropCanvas.height = Math.round(cssH * dpr);
+    }
+
+    function getDisplayAccent() {
+      const tierColors = { low: "#EA580C", mid: "#0D9488", junior: "#4338CA", high: "#BE185D" };
+      return tierColors[state.tier] || "#2563EB";
+    }
+
+    function getEstimatedOutputDims() {
+      if (!cropState.img) return { w: 0, h: 0 };
+      const sw = cropState.img.naturalWidth || cropState.img.width;
+      const sh = cropState.img.naturalHeight || cropState.img.height;
+      const totalDeg = cropState.baseRot + cropState.fineAngle;
+      const { rw, rh } = getRotatedBounds(sw, sh, totalDeg);
+      const cropSrcW = Math.max(1, cropState.rect.w * rw);
+      const cropSrcH = Math.max(1, cropState.rect.h * rh);
+      const maxOut = 2200;
+      const k = Math.min(1, maxOut / Math.max(cropSrcW, cropSrcH));
+      const cw = Math.max(1, Math.round(cropSrcW * k));
+      const ch = Math.max(1, Math.round(cropSrcH * k));
+      const pad = cropState.addMargin ? Math.round(Math.max(12, Math.min(36, Math.min(cw, ch) * 0.045))) : 0;
+      return { w: cw + pad * 2, h: ch + pad * 2, cw: cw, ch: ch, pad: pad, k: k, sw: sw, sh: sh, rw: rw, rh: rh, totalDeg: totalDeg };
+    }
+
+    function drawCropOverlay() {
+      if (!cropState.previewCanvas) return;
+      const w = cropState.cssW;
+      const h = cropState.cssH;
+      const dpr = cropState.dpr;
+      const ctx = cropCtx;
+      const accent = getDisplayAccent();
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      // Draw rotated preview image
+      ctx.drawImage(cropState.previewCanvas, 0, 0, w, h);
+
+      const rx = cropState.rect.x * w;
+      const ry = cropState.rect.y * h;
+      const rw = cropState.rect.w * w;
+      const rh = cropState.rect.h * h;
+
+      // Dim area outside crop box using even-odd fill
+      ctx.fillStyle = "rgba(15, 23, 42, 0.56)";
+      ctx.beginPath();
+      ctx.rect(0, 0, w, h);
+      ctx.rect(rx, ry, rw, rh);
+      ctx.fill("evenodd");
+
+      // Rule-of-thirds / alignment grid inside crop box
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.42)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 1; i <= 2; i++) {
+        const gx = rx + (rw * i) / 3;
+        const gy = ry + (rh * i) / 3;
+        ctx.moveTo(gx, ry);
+        ctx.lineTo(gx, ry + rh);
+        ctx.moveTo(rx, gy);
+        ctx.lineTo(rx + rw, gy);
+      }
+      ctx.stroke();
+
+      // Crop rectangle border
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(rx, ry, rw, rh);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeRect(rx, ry, rw, rh);
+      ctx.setLineDash([]);
+
+      // Bold L-shaped corner handles
+      const arm = Math.min(20, Math.max(10, Math.min(rw, rh) * 0.25));
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      const corners = [
+        [rx, ry, 1, 1],
+        [rx + rw, ry, -1, 1],
+        [rx, ry + rh, 1, -1],
+        [rx + rw, ry + rh, -1, -1]
+      ];
+      ctx.beginPath();
+      corners.forEach(([cx, cy, dx, dy]) => {
+        ctx.moveTo(cx + dx * arm, cy);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(cx, cy + dy * arm);
+      });
+      ctx.stroke();
+
+      // Edge midpoint pill bars
+      ctx.fillStyle = "#FFFFFF";
+      const barLong = Math.min(22, Math.max(10, Math.min(rw, rh) * 0.28));
+      const edges = [
+        [rx + rw / 2 - barLong / 2, ry - 2.5, barLong, 5],
+        [rx + rw / 2 - barLong / 2, ry + rh - 2.5, barLong, 5],
+        [rx - 2.5, ry + rh / 2 - barLong / 2, 5, barLong],
+        [rx + rw - 2.5, ry + rh / 2 - barLong / 2, 5, barLong]
+      ];
+      edges.forEach(([ex, ey, ew, eh]) => {
+        ctx.fillRect(ex, ey, ew, eh);
+      });
+
+      // Live pixel dimension badge
+      const est = getEstimatedOutputDims();
+      const label = est.w + " × " + est.h + " px";
+      ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+      const tw = ctx.measureText(label).width + 14;
+      const th = 20;
+      let bx = rx + rw / 2 - tw / 2;
+      let by = ry - th - 7;
+      if (by < 4) by = ry + 6;
+      bx = clampNum(bx, 4, w - tw - 4);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, by, tw, th, 999);
+      else ctx.rect(bx, by, tw, th);
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, bx + tw / 2, by + th / 2 + 0.5);
+
+      ctx.restore();
+    }
+
+    function renderCroppedOutputCanvas() {
+      if (!cropState.img) return null;
+      const info = getEstimatedOutputDims();
+      const out = document.createElement("canvas");
+      out.width = info.w;
+      out.height = info.h;
+      const ctx = out.getContext("2d");
+
+      // Pure white background (safe for rotated corners & math OCR padding)
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, info.w, info.h);
+
+      const rad = (info.totalDeg * Math.PI) / 180;
+      const sx = cropState.rect.x * info.rw * info.k;
+      const sy = cropState.rect.y * info.rh * info.k;
+
+      ctx.save();
+      ctx.translate(info.pad - sx, info.pad - sy);
+      ctx.translate((info.rw * info.k) / 2, (info.rh * info.k) / 2);
+      ctx.rotate(rad);
+      ctx.scale(info.k, info.k);
+      ctx.drawImage(cropState.img, -info.sw / 2, -info.sh / 2, info.sw, info.sh);
+      ctx.restore();
+
+      applyEnhancementToCanvas(out, cropState.enhance);
+      return out;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return "";
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1048576) return Math.round(bytes / 1024) + " KB";
+      return (bytes / 1048576).toFixed(1) + " MB";
+    }
+
+    function updateCroppedPreview(immediate) {
+      clearTimeout(cropState.exportTimer);
+      const run = () => {
+        if (!cropState.img) return;
+        const out = renderCroppedOutputCanvas();
+        if (!out) return;
+        cropState.lastW = out.width;
+        cropState.lastH = out.height;
+
+        if (out.toBlob) {
+          out.toBlob(blob => {
+            if (!blob || !cropState.img) return;
+            cropState.lastBlob = blob;
+            if (cropState.previewObjUrl) URL.revokeObjectURL(cropState.previewObjUrl);
+            cropState.previewObjUrl = URL.createObjectURL(blob);
+            cropPreviewImg.src = cropState.previewObjUrl;
+            cropDimBadge.textContent = out.width + " × " + out.height + " px · " + formatBytes(blob.size);
+          }, "image/png");
+        } else {
+          try {
+            cropPreviewImg.src = out.toDataURL("image/png");
+            cropDimBadge.textContent = out.width + " × " + out.height + " px";
+          } catch (e) {}
+        }
+      };
+      if (immediate) run();
+      else cropState.exportTimer = setTimeout(run, 140);
+    }
+
+    function refreshCropAll(rebuildBuf, immediatePreview) {
+      if (!cropState.img) return;
+      if (rebuildBuf) rebuildRotatedPreviewBuffer();
+      resizeCropDisplayCanvas();
+      drawCropOverlay();
+      updateCroppedPreview(Boolean(immediatePreview));
+    }
+
+    function loadCropImageFile(file) {
+      if (!file || !file.type || !file.type.startsWith("image/")) {
+        showToast("請選擇圖片檔（JPG、PNG、WEBP 等）");
+        return;
+      }
+      const nextUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        if (cropState.imgObjUrl) URL.revokeObjectURL(cropState.imgObjUrl);
+        cropState.img = img;
+        cropState.imgObjUrl = nextUrl;
+        cropState.baseRot = 0;
+        cropState.fineAngle = 0;
+        cropAngleSlider.value = "0";
+        cropAngleVal.textContent = "0.0°";
+        cropState.rect = { x: 0.08, y: 0.1, w: 0.84, h: 0.8 };
+        cropState.collapsed = false;
+        cropBody.classList.remove("collapsed");
+        cropCollapseBtn.textContent = "收合 ▲";
+        cropDropzone.style.display = "none";
+        cropEditor.classList.add("show");
+        cropStatusBadge.textContent = "已載入 · 可拖曳裁切";
+        refreshCropAll(true, true);
+        showToast("✅ 圖片已載入！拖曳框出單一題目吧");
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(nextUrl);
+        showToast("無法讀取這張圖片，請改用 JPG / PNG 照片或截圖");
+      };
+      img.src = nextUrl;
+    }
+
+    function clearCropImage() {
+      clearTimeout(cropState.exportTimer);
+      if (cropState.imgObjUrl) { URL.revokeObjectURL(cropState.imgObjUrl); cropState.imgObjUrl = null; }
+      if (cropState.previewObjUrl) { URL.revokeObjectURL(cropState.previewObjUrl); cropState.previewObjUrl = null; }
+      cropState.img = null;
+      cropState.previewCanvas = null;
+      cropState.lastBlob = null;
+      cropState.baseRot = 0;
+      cropState.fineAngle = 0;
+      cropAngleSlider.value = "0";
+      cropAngleVal.textContent = "0.0°";
+      cropFileInput.value = "";
+      cropCamInput.value = "";
+      cropPreviewImg.removeAttribute("src");
+      cropDimBadge.textContent = "— × — px";
+      cropStatusBadge.textContent = "尚未選圖";
+      cropEditor.classList.remove("show");
+      cropDropzone.style.display = "block";
+      showToast("已清除圖片");
+    }
+
+    function getPointerPosCSS(e) {
+      const r = cropCanvas.getBoundingClientRect();
+      return {
+        x: clampNum(e.clientX - r.left, 0, r.width),
+        y: clampNum(e.clientY - r.top, 0, r.height),
+        w: r.width || cropState.cssW,
+        h: r.height || cropState.cssH
+      };
+    }
+
+    function hitTestCrop(px, py, cw, ch) {
+      const rx = cropState.rect.x * cw;
+      const ry = cropState.rect.y * ch;
+      const rw = cropState.rect.w * cw;
+      const rh = cropState.rect.h * ch;
+      const hitR = 22; // generous touch hit zone for mobile fingers
+
+      const nearL = Math.abs(px - rx) <= hitR;
+      const nearR = Math.abs(px - (rx + rw)) <= hitR;
+      const nearT = Math.abs(py - ry) <= hitR;
+      const nearB = Math.abs(py - (ry + rh)) <= hitR;
+      const inX = px >= rx - hitR && px <= rx + rw + hitR;
+      const inY = py >= ry - hitR && py <= ry + rh + hitR;
+
+      if (nearL && nearT) return "nw";
+      if (nearR && nearT) return "ne";
+      if (nearL && nearB) return "sw";
+      if (nearR && nearB) return "se";
+      if (nearT && inX) return "n";
+      if (nearB && inX) return "s";
+      if (nearL && inY) return "w";
+      if (nearR && inY) return "e";
+      if (px >= rx && px <= rx + rw && py >= ry && py <= ry + rh) return "move";
+      return "new";
+    }
+
+    function updateCropCursor(mode) {
+      const map = {
+        nw: "nwse-resize", se: "nwse-resize",
+        ne: "nesw-resize", sw: "nesw-resize",
+        n: "ns-resize", s: "ns-resize",
+        e: "ew-resize", w: "ew-resize",
+        move: "move", new: "crosshair"
+      };
+      cropCanvas.style.cursor = map[mode] || "crosshair";
+    }
+
+    cropCanvas.addEventListener("pointerdown", e => {
+      if (!cropState.previewCanvas) return;
+      e.preventDefault();
+      const pos = getPointerPosCSS(e);
+      const mode = hitTestCrop(pos.x, pos.y, pos.w, pos.h);
+      cropState.drag = {
+        mode: mode,
+        startNx: pos.x / pos.w,
+        startNy: pos.y / pos.h,
+        startRect: { ...cropState.rect }
+      };
+      try { cropCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    cropCanvas.addEventListener("pointermove", e => {
+      if (!cropState.previewCanvas) return;
+      const pos = getPointerPosCSS(e);
+      if (!cropState.drag) {
+        updateCropCursor(hitTestCrop(pos.x, pos.y, pos.w, pos.h));
+        return;
+      }
+      e.preventDefault();
+      const nx = pos.x / pos.w;
+      const ny = pos.y / pos.h;
+      const d = cropState.drag;
+      const sr = d.startRect;
+      const minW = Math.min(0.4, Math.max(0.05, 28 / pos.w));
+      const minH = Math.min(0.4, Math.max(0.05, 28 / pos.h));
+
+      if (d.mode === "move") {
+        cropState.rect.x = clampNum(sr.x + (nx - d.startNx), 0, 1 - sr.w);
+        cropState.rect.y = clampNum(sr.y + (ny - d.startNy), 0, 1 - sr.h);
+      } else if (d.mode === "new") {
+        const x0 = Math.min(d.startNx, nx);
+        const y0 = Math.min(d.startNy, ny);
+        const nw = Math.abs(nx - d.startNx);
+        const nh = Math.abs(ny - d.startNy);
+        if (nw > 0.02 || nh > 0.02) {
+          cropState.rect = {
+            x: clampNum(x0, 0, 1 - 0.02),
+            y: clampNum(y0, 0, 1 - 0.02),
+            w: clampNum(nw, 0.02, 1 - x0),
+            h: clampNum(nh, 0.02, 1 - y0)
+          };
+        }
+      } else {
+        let l = sr.x, t = sr.y, r = sr.x + sr.w, b = sr.y + sr.h;
+        if (d.mode.includes("w")) l = clampNum(nx, 0, r - minW);
+        if (d.mode.includes("e")) r = clampNum(nx, l + minW, 1);
+        if (d.mode.includes("n")) t = clampNum(ny, 0, b - minH);
+        if (d.mode.includes("s")) b = clampNum(ny, t + minH, 1);
+        cropState.rect = { x: l, y: t, w: r - l, h: b - t };
+      }
+
+      drawCropOverlay();
+    });
+
+    function endCropDrag(e) {
+      if (!cropState.drag) return;
+      const mode = cropState.drag.mode;
+      cropState.drag = null;
+      if (mode === "new" && (cropState.rect.w < 0.04 || cropState.rect.h < 0.04)) {
+        cropState.rect = { x: 0.08, y: 0.1, w: 0.84, h: 0.8 };
+        drawCropOverlay();
+      }
+      try { if (e && e.pointerId !== undefined) cropCanvas.releasePointerCapture(e.pointerId); } catch (err) {}
+      updateCroppedPreview(true);
+    }
+
+    cropCanvas.addEventListener("pointerup", endCropDrag);
+    cropCanvas.addEventListener("pointercancel", endCropDrag);
+
+    // Picker & Dropzone events
+    cropCollapseBtn.addEventListener("click", () => {
+      cropState.collapsed = !cropState.collapsed;
+      cropBody.classList.toggle("collapsed", cropState.collapsed);
+      cropCollapseBtn.textContent = cropState.collapsed ? "展開 ▼" : "收合 ▲";
+      if (!cropState.collapsed && cropState.img) refreshCropAll(false, false);
+    });
+
+    cropPickFileBtn.addEventListener("click", () => cropFileInput.click());
+    cropPickCamBtn.addEventListener("click", () => cropCamInput.click());
+    cropReplaceBtn.addEventListener("click", () => cropFileInput.click());
+
+    cropFileInput.addEventListener("change", () => {
+      if (cropFileInput.files && cropFileInput.files[0]) loadCropImageFile(cropFileInput.files[0]);
+      cropFileInput.value = "";
+    });
+    cropCamInput.addEventListener("change", () => {
+      if (cropCamInput.files && cropCamInput.files[0]) loadCropImageFile(cropCamInput.files[0]);
+      cropCamInput.value = "";
+    });
+
+    ["dragenter", "dragover"].forEach(evt => {
+      cropDropzone.addEventListener(evt, e => {
+        e.preventDefault();
+        e.stopPropagation();
+        cropDropzone.classList.add("dragover");
+      });
+    });
+    ["dragleave", "drop"].forEach(evt => {
+      cropDropzone.addEventListener(evt, e => {
+        e.preventDefault();
+        e.stopPropagation();
+        cropDropzone.classList.remove("dragover");
+      });
+    });
+    cropDropzone.addEventListener("drop", e => {
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) loadCropImageFile(f);
+    });
+
+    // Global paste screenshot support (Ctrl+V / Cmd+V)
+    window.addEventListener("paste", e => {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.startsWith("image/")) {
+          const file = items[i].getAsFile();
+          if (file) {
+            e.preventDefault();
+            loadCropImageFile(file);
+            cropSection.scrollIntoView({ behavior: "smooth", block: "start" });
+            break;
+          }
+        }
+      }
+    });
+
+    // Rotate 90° & Straighten
+    function rotateBase(deltaDeg) {
+      if (!cropState.img) return;
+      cropState.baseRot = (cropState.baseRot + deltaDeg + 360) % 360;
+      cropState.rect = { x: 0.06, y: 0.08, w: 0.88, h: 0.84 };
+      refreshCropAll(true, true);
+      showToast("已旋轉至 " + cropState.baseRot + "°");
+    }
+    cropRotLeftBtn.addEventListener("click", () => rotateBase(-90));
+    cropRotRightBtn.addEventListener("click", () => rotateBase(90));
+    cropFullBtn.addEventListener("click", () => {
+      if (!cropState.img) return;
+      cropState.rect = { x: 0, y: 0, w: 1, h: 1 };
+      refreshCropAll(false, true);
+      showToast("已全選整張旋轉後圖片");
+    });
+
+    cropAngleSlider.addEventListener("input", () => {
+      cropState.fineAngle = Number(cropAngleSlider.value);
+      cropAngleVal.textContent = (cropState.fineAngle > 0 ? "+" : "") + cropState.fineAngle.toFixed(1) + "°";
+      if (!cropState.img) return;
+      rebuildRotatedPreviewBuffer();
+      resizeCropDisplayCanvas();
+      drawCropOverlay();
+      updateCroppedPreview(false);
+    });
+    cropAngleResetBtn.addEventListener("click", () => {
+      cropState.fineAngle = 0;
+      cropAngleSlider.value = "0";
+      cropAngleVal.textContent = "0.0°";
+      if (cropState.img) refreshCropAll(true, true);
+    });
+
+    // Clarity filter buttons
+    cropEnhBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        cropState.enhance = btn.dataset.enh;
+        cropEnhBtns.forEach(b => b.classList.toggle("active", b === btn));
+        if (cropState.img) refreshCropAll(true, true);
+      });
+    });
+
+    cropMarginChk.addEventListener("change", () => {
+      cropState.addMargin = cropMarginChk.checked;
+      if (cropState.img) {
+        drawCropOverlay();
+        updateCroppedPreview(true);
+      }
+    });
+
+    // Download Cropped PNG
+    function getCropFilename() {
+      const q = (state.targetPos || "").trim().replace(/[\\/:*?"<>|\s]+/g, "_").slice(0, 20);
+      if (q) return "math-" + q + ".png";
+      const d = new Date();
+      const pad2 = n => String(n).padStart(2, "0");
+      return "math-crop-" + pad2(d.getMonth() + 1) + pad2(d.getDate()) + "-" + pad2(d.getHours()) + pad2(d.getMinutes()) + ".png";
+    }
+
+    function ensureCropBlob(cb) {
+      if (!cropState.img) return;
+      const out = renderCroppedOutputCanvas();
+      if (!out) return;
+      if (out.toBlob) {
+        out.toBlob(blob => cb(blob, out), "image/png");
+      } else {
+        cb(null, out);
+      }
+    }
+
+    cropDownloadBtn.addEventListener("click", () => {
+      if (!cropState.img) return;
+      ensureCropBlob((blob, out) => {
+        const fname = getCropFilename();
+        try {
+          const url = blob ? URL.createObjectURL(blob) : out.toDataURL("image/png");
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = fname;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          if (blob) setTimeout(() => URL.revokeObjectURL(url), 2500);
+          cropStatusBadge.textContent = "已觸發下載";
+          showToast("⬇️ 已下載「" + fname + "」（若手機未存檔請長按預覽圖儲存）");
+        } catch (err) {
+          showToast("請改為長按上方預覽圖 → 儲存影像");
+        }
+      });
+    });
+
+    // Copy Cropped PNG to Clipboard (with graceful iOS / iframe fallback)
+    cropCopyImgBtn.addEventListener("click", () => {
+      if (!cropState.img) return;
+      ensureCropBlob(async blob => {
+        if (!blob) {
+          showToast("此瀏覽器不支援複製圖片，請按下載或長按預覽圖儲存");
+          return;
+        }
+        if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
+          try {
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+            cropStatusBadge.textContent = "已複製圖片";
+            showToast("✅ 已複製裁切圖！切到 Gemini 直接按 Ctrl+V／貼上");
+            return;
+          } catch (e) {
+            // Fall through to helpful notice
+          }
+        }
+        showToast("此環境不支援直接複製圖片，請改按「下載」或長按預覽圖儲存");
+      });
+    });
+
+    cropClearBtn.addEventListener("click", clearCropImage);
+    cropNextStepBtn.addEventListener("click", () => {
+      if (tierSection) tierSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    // Re-fit canvas cleanly on screen rotation / resize
+    let cropResizeTimer = null;
+    window.addEventListener("resize", () => {
+      if (!cropState.img || cropState.collapsed) return;
+      clearTimeout(cropResizeTimer);
+      cropResizeTimer = setTimeout(() => {
+        resizeCropDisplayCanvas();
+        drawCropOverlay();
+      }, 120);
+    }, { passive: true });
+
+    // Apply initial theme & render
+    body.setAttribute("data-tier", state.tier);
+    tierBtns.forEach(b => b.classList.toggle("active", b.dataset.tier === state.tier));
+    renderSubgrades();
+    renderCategories();
+    renderSelectedTray();
+    renderQuestions();
+    renderRescueKit();
+    syncOutput();
+  </script>
+</body>
+</html>

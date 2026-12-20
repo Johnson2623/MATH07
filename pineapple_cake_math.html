@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>互動動畫解題範例 v2｜鳳梨酥分數應用題（雙視角同步）</title>
+  <style>
+    :root {
+      --bg: #FFFBF5;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --teal: #0D9488;
+      --teal-soft: #F0FDFA;
+      --rose: #E11D48;
+      --rose-soft: #FFF1F2;
+      --blue: #2563EB;
+      --border: #E7E5E4;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 12px 12px 32px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .back-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #fff; border: 1px solid var(--border); color: #334155;
+      text-decoration: none; padding: 6px 11px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; white-space: nowrap;
+    }
+    .grade-pill {
+      background: var(--amber-soft); color: #92400E; border: 1px solid #FDE68A;
+      font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; white-space: nowrap;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; margin-top: 10px; box-shadow: 0 3px 12px rgba(120, 53, 15, 0.06);
+    }
+    h1 { margin: 0 0 6px; font-size: clamp(18px, 4.8vw, 21px); color: #78350F; }
+    .problem-text { font-size: 15px; color: #334155; margin: 0; }
+    .hl-num { color: #B45309; font-weight: 800; background: #FEF3C7; padding: 0 4px; border-radius: 4px; }
+    .hl-trap { color: #BE123C; font-weight: 800; background: #FFE4E6; padding: 0 4px; border-radius: 4px; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+    .step-node {
+      text-align: center; font-size: clamp(10.5px, 2.8vw, 12px); font-weight: 700;
+      padding: 6px 2px; border-radius: 10px; background: #F5F5F4; color: #78716C;
+      border: 1px solid #E7E5E4; white-space: nowrap;
+    }
+    .step-node.active { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
+    .step-node.done { background: #CCFBF1; color: #115E59; border-color: #14B8A6; }
+
+    .view-toggle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+    .vt-btn {
+      appearance: none; border: 1.5px solid #FDE68A; background: #FFFBEB; color: #92400E;
+      border-radius: 10px; padding: 7px 6px; font-size: 12.5px; font-weight: 800;
+      cursor: pointer; white-space: nowrap;
+    }
+    .vt-btn.active { background: var(--amber); border-color: var(--amber); color: #fff; }
+
+    .stage-box { background: #FFFDF9; border: 1.5px solid #FDE68A; border-radius: 14px; padding: 8px; }
+    .stage-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 12.5px; font-weight: 700; color: #78350F; }
+    svg { width: 100%; height: auto; display: block; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; font-size: 11.8px; font-weight: 600; color: #475569; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+
+    .cake-group { transition: transform 0.65s cubic-bezier(.22,.8,.36,1), opacity 0.65s ease; transform-box: fill-box; transform-origin: center; }
+    .cake-group.gone-ming { opacity: 0.2; transform: translateX(12px) scale(0.95); }
+    .cake-group.gone-sis { opacity: 0.2; transform: translateX(-12px) scale(0.95); }
+    .row-highlight { fill: none; stroke-width: 3; stroke-dasharray: 6 4; opacity: 0; transition: opacity 0.35s ease; }
+    .row-highlight.show { opacity: 1; animation: dash 1s linear infinite; }
+    @keyframes dash { to { stroke-dashoffset: -20; } }
+    @keyframes pulseBox { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.07); } }
+    .pulse { animation: pulseBox 0.7s ease 2; }
+
+    .live-eq {
+      margin-top: 8px; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 10px;
+      padding: 7px 10px; font-size: 12.8px; font-weight: 700; color: #334155; text-align: center;
+    }
+
+    .q-title { font-size: 15.5px; font-weight: 800; margin: 0 0 10px; color: #0F172A; }
+    .opts-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .opt-btn {
+      appearance: none; min-height: 46px; border: 2px solid #E2E8F0; background: #F8FAFC;
+      color: #1E293B; border-radius: 12px; font-size: 15px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+    }
+    .opt-btn:hover { border-color: var(--amber); background: #FFFBEB; }
+    .opt-btn.wrong { border-color: var(--rose); background: var(--rose-soft); color: #BE123C; }
+    .opt-btn.correct { border-color: var(--teal); background: var(--teal-soft); color: #0F766E; }
+
+    .feedback { margin-top: 10px; border-radius: 11px; padding: 10px 12px; font-size: 13.5px; line-height: 1.55; display: none; }
+    .feedback.show { display: block; }
+    .feedback.hint { background: #FFF1F2; border: 1px solid #FECDD3; color: #9F1239; }
+    .feedback.ok { background: #F0FDFA; border: 1px solid #99F6E4; color: #115E59; }
+
+    .next-btn, .restart-btn {
+      width: 100%; margin-top: 10px; min-height: 44px; border: none; border-radius: 12px;
+      font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    .next-btn { background: var(--teal); color: #fff; }
+    .restart-btn { background: var(--amber); color: #fff; }
+
+    .summary-box { display: none; }
+    .summary-box.show { display: block; }
+    .eq-card { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 11px; padding: 10px 12px; margin: 8px 0; font-size: 14px; }
+    .eq-card strong { color: #0F766E; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .btn-row a {
+      display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+      background: #F1F5F9; color: #1E293B; border: 1px solid #CBD5E1; border-radius: 12px;
+      min-height: 44px; font-size: 14px; font-weight: 800; margin-top: 10px;
+    }
+    .tiny-btn {
+      background: transparent; border: 1px solid #FDE68A; color: #92400E; border-radius: 999px;
+      padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back-link" href="./index.html">← 回 Prompt 產生器</a>
+      <span class="grade-pill">v2 雙表徵同步範例・小五</span>
+    </div>
+
+    <div class="card">
+      <h1>🍍 鳳梨酥禮盒還剩幾顆？</h1>
+      <p class="problem-text">
+        一盒鳳梨酥有 <span class="hl-num">24 顆</span>。
+        小明先吃了整盒的 <span class="hl-num">1/4</span>，
+        接著妹妹吃了<span class="hl-trap">剩下的 1/3</span>。
+        請問最後禮盒裡還剩下幾顆？
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="steps">
+        <div class="step-node active" id="st1">第 1 關：小明</div>
+        <div class="step-node" id="st2">第 2 關：陷阱</div>
+        <div class="step-node" id="st3">第 3 關：剩下</div>
+      </div>
+
+      <div class="view-toggle" aria-label="切換顯示視角">
+        <button type="button" class="vt-btn active" data-view="count">🔢 看顆數視角</button>
+        <button type="button" class="vt-btn" data-view="frac">📐 看分數比例視角</button>
+      </div>
+
+      <div class="stage-box">
+        <div class="stage-head">
+          <span id="stageCaption">盒子排列：4 排 × 6 顆 ＝ 24 顆</span>
+          <button type="button" class="tiny-btn" id="replayBtn">↻ 重播動畫</button>
+        </div>
+        <svg id="cakeSvg" viewBox="0 0 420 282" role="img" aria-label="24 顆鳳梨酥禮盒與雙視角動態分數條"></svg>
+        <div class="legend">
+          <span><i class="dot" style="background:#F59E0B"></i>還在盒中</span>
+          <span><i class="dot" style="background:#60A5FA"></i>小明吃掉 (1/4)</span>
+          <span><i class="dot" style="background:#FB7185"></i>妹妹吃掉 (剩下的 1/3)</span>
+        </div>
+        <div class="live-eq" id="liveEq">目前進度：整盒共 24 顆（尚未開動）</div>
+      </div>
+    </div>
+
+    <div class="card" id="quizCard">
+      <p class="q-title" id="qTitle"></p>
+      <div class="opts-3" id="optsBox"></div>
+      <div class="feedback" id="feedbackBox"></div>
+      <button type="button" class="next-btn" id="nextBtn" style="display:none;">進入下一關 →</button>
+    </div>
+
+    <div class="card summary-box" id="summaryBox">
+      <h2 style="margin:0 0 8px;color:#0F766E;font-size:18px;">🎉 通關！完整雙解法回顧</h2>
+      <div class="eq-card">
+        <strong>方法一（用顆數一步一步算）：</strong><br>
+        ① 小明吃了：24 × 1/4 ＝ <strong>6 顆</strong><br>
+        ② 小明吃完後剩下：24 − 6 ＝ <strong>18 顆</strong><br>
+        ③ 妹妹吃「剩下的 1/3」：18 × 1/3 ＝ <strong>6 顆</strong><br>
+        ④ 最後剩下：18 − 6 ＝ <strong>12 顆</strong>
+      </div>
+      <div class="eq-card">
+        <strong>方法二（直接算剩下的佔整盒幾分之幾）：</strong><br>
+        整盒剩 3/4 → 再吃掉剩下的 1/3，留下其中的 2/3<br>
+        24 × (3/4) × (2/3) ＝ 24 × (1/2) ＝ <strong>12 顆</strong>
+      </div>
+      <div style="font-size:13px;color:#475569;margin-top:6px;">
+        💡 <strong>關鍵提醒：</strong>看到「<strong>剩下的</strong> 1/3」時，記得基準量已經從 24 顆變成 18 顆，不要直接用 24 × 1/3 喔！
+      </div>
+      <div class="btn-row">
+        <button type="button" class="restart-btn" id="restartBtn">🔄 再玩一次</button>
+        <a href="./index.html">產生別題的 Prompt</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.getElementById("cakeSvg");
+    const stageCaption = document.getElementById("stageCaption");
+    const liveEq = document.getElementById("liveEq");
+    const qTitle = document.getElementById("qTitle");
+    const optsBox = document.getElementById("optsBox");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const nextBtn = document.getElementById("nextBtn");
+    const quizCard = document.getElementById("quizCard");
+    const summaryBox = document.getElementById("summaryBox");
+    const replayBtn = document.getElementById("replayBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const viewBtns = document.querySelectorAll(".vt-btn");
+
+    let stage = 0; // 0=q1, 1=q2, 2=q3, 3=done
+    let viewMode = "count"; // "count" | "frac"
+    let mingDone = false;
+    let sisDone = false;
+    let activeHint = "";
+    let replayTimers = [];
+
+    const STAGES = [
+      {
+        title: "第 1 關：小明吃了整盒的 1/4，他吃了幾顆？",
+        options: ["4 顆", "6 顆", "8 顆"],
+        answer: 1,
+        hint: "看禮盒剛好排成橫的 4 排！整盒分成 4 等份，其中 1 排有幾顆？",
+        hintType: "mingRows",
+        ok: "答對了！24 顆分成 4 排，1 排就是 6 顆。第一排藍框鳳梨酥已經被小明吃掉囉！",
+        caption: "動畫：4 排 × 6 顆 ＝ 24 顆（每 1 排 ＝ 整盒 1/4）"
+      },
+      {
+        title: "第 2 關：妹妹吃「剩下的 1/3」，這裡的『剩下的』是指幾顆？",
+        options: ["24 顆", "18 顆", "12 顆"],
+        answer: 1,
+        hint: "小心陷阱！小明已經吃掉第 1 排 6 顆囉，數數看虛線框裡面現在還剩幾排、幾顆？",
+        hintType: "remBox",
+        ok: "沒中陷阱！24 − 6 ＝ 18 顆（現在盒子裡只剩 3 排）。",
+        caption: "小明已吃 6 顆 → 盒子裡剩下 3 排共 18 顆"
+      },
+      {
+        title: "第 3 關：妹妹吃掉剩下 3 排中的 1/3 後，最後還剩下幾顆？",
+        options: ["10 顆", "12 顆", "14 顆"],
+        answer: 1,
+        hint: "剩下的 3 排剛好可以平分成 3 等份，妹妹拿走 1 排（6 顆），盒子裡還有幾排？",
+        hintType: "sisRow",
+        ok: "完全正確！18 − 6 ＝ 12 顆，剛好剩下一半（2 排）！",
+        caption: "妹妹再吃 6 顆（18 顆的 1/3）→ 最後剩下 12 顆！"
+      }
+    ];
+
+    function el(tag, attrs, parent) {
+      const node = document.createElementNS(svgNS, tag);
+      for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function clearReplayTimers() {
+      replayTimers.forEach(id => clearTimeout(id));
+      replayTimers = [];
+    }
+
+    function updateLiveEq() {
+      if (viewMode === "count") {
+        if (!mingDone && !sisDone) liveEq.textContent = "目前進度：整盒共 24 顆（尚未開動）";
+        else if (mingDone && !sisDone) liveEq.textContent = "24 顆 − 小明 6 顆 ＝ 剩下 18 顆（3 排）";
+        else liveEq.textContent = "18 顆 − 妹妹 6 顆 ＝ 最後剩下 12 顆（2 排）";
+      } else {
+        if (!mingDone && !sisDone) liveEq.textContent = "基準量：整盒 ＝ 1（4/4）";
+        else if (mingDone && !sisDone) liveEq.textContent = "吃掉 1/4 → 剩 3/4（這 3 份變成妹妹的新基準）";
+        else liveEq.textContent = "3/4 × (1 − 1/3) ＝ 3/4 × 2/3 ＝ 1/2（整盒的一半）";
+      }
+    }
+
+    function drawScene(mGone, sGone, highlight) {
+      svg.innerHTML = "";
+      // Outer tray (with generous padding)
+      el("rect", { x: 16, y: 12, width: 388, height: 176, rx: 14, fill: "#FDE68A", stroke: "#D97706", "stroke-width": 2.5 }, svg);
+      el("rect", { x: 26, y: 20, width: 368, height: 160, rx: 10, fill: "#FFF7ED", stroke: "#FCD34D", "stroke-width": 1.5 }, svg);
+
+      for (let r = 0; r < 4; r++) {
+        const g = el("g", { class: "cake-group" }, svg);
+        const y = 30 + r * 37;
+        let fill = "#F59E0B", topFill = "#FBBF24", stroke = "#B45309";
+        if (mGone && r === 0) { g.classList.add("gone-ming"); fill = "#60A5FA"; topFill = "#93C5FD"; stroke = "#2563EB"; }
+        else if (sGone && r === 1) { g.classList.add("gone-sis"); fill = "#FB7185"; topFill = "#FDA4AF"; stroke = "#E11D48"; }
+
+        const lbl = el("text", { x: 50, y: y + 20, "font-size": 11, "font-weight": 700, fill: "#78350F", "text-anchor": "middle" }, svg);
+        lbl.textContent = "第" + (r + 1) + "排";
+
+        for (let c = 0; c < 6; c++) {
+          const x = 76 + c * 51;
+          el("rect", { x: x, y: y + 2, width: 42, height: 28, rx: 6, fill: fill, stroke: stroke, "stroke-width": 1.4 }, g);
+          el("rect", { x: x + 4, y: y + 5, width: 34, height: 10, rx: 3, fill: topFill, opacity: 0.7 }, g);
+        }
+
+        if (r === 0 && highlight === "mingRows") {
+          el("rect", { x: 70, y: y - 1, width: 312, height: 34, rx: 8, stroke: "#2563EB", class: "row-highlight show" }, svg);
+        }
+        if (r === 1 && highlight === "sisRow") {
+          el("rect", { x: 70, y: y - 1, width: 312, height: 34, rx: 8, stroke: "#E11D48", class: "row-highlight show" }, svg);
+        }
+      }
+
+      if (highlight === "remBox") {
+        el("rect", { x: 70, y: 65, width: 312, height: 112, rx: 10, stroke: "#0D9488", class: "row-highlight show" }, svg);
+      }
+
+      // Synchronized Dual-Representation Fraction Bar
+      const barTitle = el("text", { x: 20, y: 212, "font-size": 12, "font-weight": 700, fill: "#334155" }, svg);
+      barTitle.textContent = viewMode === "count" ? "同步分數條（依顆數）：" : "同步分數條（依整盒比例）：";
+      const barX = 20, barY = 222, barW = 380, segW = barW / 4;
+
+      for (let i = 0; i < 4; i++) {
+        let bf = "#FDE68A", bs = "#D97706", tc = "#92400E";
+        let txt = viewMode === "count" ? "6 顆" : "1/4";
+        if (mGone && i === 0) { bf = "#DBEAFE"; bs = "#2563EB"; tc = "#1D4ED8"; txt = viewMode === "count" ? "小明 6" : "小明 1/4"; }
+        if (sGone && i === 1) { bf = "#FFE4E6"; bs = "#E11D48"; tc = "#BE123C"; txt = viewMode === "count" ? "妹妹 6" : "妹妹 1/4"; }
+        el("rect", { x: barX + i * segW, y: barY, width: segW - 2, height: 30, rx: 6, fill: bf, stroke: bs, "stroke-width": 1.6 }, svg);
+        const t = el("text", { x: barX + i * segW + (segW - 2) / 2, y: barY + 19, "font-size": 11.8, "font-weight": 800, fill: tc, "text-anchor": "middle" }, svg);
+        t.textContent = txt;
+      }
+
+      if (sGone) {
+        const bracket = el("text", { x: barX + 3 * segW - 1, y: 270, "font-size": 12, "font-weight": 800, fill: "#0F766E", "text-anchor": "middle" }, svg);
+        bracket.textContent = viewMode === "count" ? "▲ 最後剩下：6 + 6 ＝ 12 顆 ▲" : "▲ 最後剩下：2/4 ＝ 1/2 ▲";
+      } else if (mGone) {
+        const bracket = el("text", { x: barX + 2.5 * segW - 1, y: 270, "font-size": 12, "font-weight": 800, fill: "#0F766E", "text-anchor": "middle" }, svg);
+        bracket.textContent = viewMode === "count" ? "▲ 剩下 3 份：6 × 3 ＝ 18 顆 ▲" : "▲ 剩下整盒的 3/4（新基準）▲";
+      }
+      updateLiveEq();
+    }
+
+    function updateStepNodes() {
+      for (let i = 0; i < 3; i++) {
+        const node = document.getElementById("st" + (i + 1));
+        node.classList.remove("active", "done");
+        if (i < stage) node.classList.add("done");
+        else if (i === stage && stage < 3) node.classList.add("active");
+      }
+    }
+
+    function renderStage() {
+      clearReplayTimers();
+      updateStepNodes();
+      feedbackBox.className = "feedback";
+      feedbackBox.textContent = "";
+      nextBtn.style.display = "none";
+      activeHint = "";
+
+      if (stage >= 3) {
+        quizCard.style.display = "none";
+        summaryBox.classList.add("show");
+        stageCaption.textContent = "解題完成：最後剩下 12 顆（整盒的 1/2）";
+        mingDone = true; sisDone = true;
+        drawScene(true, true, "");
+        return;
+      }
+
+      quizCard.style.display = "block";
+      summaryBox.classList.remove("show");
+      const s = STAGES[stage];
+      qTitle.textContent = s.title;
+      stageCaption.textContent = s.caption;
+      mingDone = stage >= 1;
+      sisDone = stage >= 2;
+      drawScene(mingDone, sisDone, "");
+
+      optsBox.innerHTML = "";
+      s.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => checkAnswer(idx, btn));
+        optsBox.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(idx, btn) {
+      const s = STAGES[stage];
+      if (idx === s.answer) {
+        optsBox.querySelectorAll(".opt-btn").forEach(b => b.disabled = true);
+        btn.classList.add("correct");
+        feedbackBox.className = "feedback show ok";
+        feedbackBox.textContent = "✅ " + s.ok;
+        if (stage === 0) { mingDone = true; activeHint = ""; drawScene(true, false, ""); }
+        if (stage === 1) { mingDone = true; activeHint = "remBox"; drawScene(true, false, "remBox"); }
+        if (stage === 2) { mingDone = true; sisDone = true; activeHint = ""; drawScene(true, true, ""); }
+        nextBtn.textContent = stage === 2 ? "看完整雙解法回顧 🎉" : "進入下一關 →";
+        nextBtn.style.display = "block";
+      } else {
+        btn.classList.add("wrong");
+        feedbackBox.className = "feedback show hint";
+        feedbackBox.textContent = "💡 小提示：" + s.hint;
+        activeHint = s.hintType;
+        drawScene(mingDone, sisDone, activeHint);
+        svg.classList.remove("pulse");
+        void svg.offsetWidth;
+        svg.classList.add("pulse");
+      }
+    }
+
+    viewBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        viewMode = btn.dataset.view;
+        viewBtns.forEach(b => b.classList.toggle("active", b === btn));
+        drawScene(mingDone, sisDone, activeHint);
+      });
+    });
+
+    nextBtn.addEventListener("click", () => { stage += 1; renderStage(); });
+
+    replayBtn.addEventListener("click", () => {
+      clearReplayTimers();
+      const targetM = mingDone;
+      const targetS = sisDone;
+      const targetH = activeHint;
+      drawScene(false, false, "");
+      if (targetM) replayTimers.push(setTimeout(() => drawScene(true, false, targetS ? "" : targetH), 320));
+      if (targetS) replayTimers.push(setTimeout(() => drawScene(true, true, targetH), 760));
+    });
+
+    restartBtn.addEventListener("click", () => { stage = 0; renderStage(); });
+
+    renderStage();
+  </script>
+</body>
+</html>

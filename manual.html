@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>程式操作手冊｜數學圖解動畫 Prompt 產生器 v7</title>
+  <style>
+    :root {
+      --bg: #F3F6FB;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --accent: #0D9488;
+      --accent-soft: #F0FDFA;
+      --accent-border: #99F6E4;
+      --accent-dark: #0F766E;
+      --blue: #2563EB;
+      --blue-soft: #EFF6FF;
+      --blue-border: #BFDBFE;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+      --rose: #BE185D;
+      --rose-soft: #FDF2F8;
+      --rose-border: #FBCFE8;
+      --radius: 15px;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-size: 15px; line-height: 1.6;
+      scroll-behavior: smooth;
+    }
+    .container { max-width: 760px; margin: 0 auto; padding: 12px 12px 48px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 10px;
+    }
+    .back-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #fff; border: 1px solid var(--border); color: #334155;
+      text-decoration: none; padding: 6px 12px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; white-space: nowrap;
+    }
+    .back-link:hover { border-color: var(--accent); color: var(--accent-dark); }
+    .ver-pill {
+      font-size: 11.5px; font-weight: 700; color: var(--accent-dark);
+      background: var(--accent-soft); border: 1px solid var(--accent-border);
+      padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+      color: #fff; border-radius: 18px; padding: 18px 16px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+    }
+    .hero h1 { margin: 0; font-size: clamp(19px, 4.8vw, 23px); font-weight: 800; }
+    .hero p { margin: 6px 0 0; font-size: 13px; opacity: 0.94; }
+    .toc {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px; margin-top: 12px;
+    }
+    .toc a {
+      display: block; text-align: center; text-decoration: none;
+      background: rgba(255, 255, 255, 0.16); color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 10px; padding: 7px 6px;
+      font-size: 12.2px; font-weight: 700; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .toc a:hover { background: rgba(255, 255, 255, 0.28); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 15px; margin-top: 12px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      margin: 0 0 10px; font-size: 16px; font-weight: 800;
+      color: #0F172A; display: flex; align-items: center; gap: 6px;
+    }
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--accent); color: #fff; font-size: 12.5px; font-weight: 800;
+      flex-shrink: 0;
+    }
+    ul, ol { margin: 6px 0 0; padding-left: 20px; }
+    li { margin-bottom: 6px; font-size: 13.8px; color: #334155; }
+    li strong { color: #0F172A; }
+    .callout {
+      margin-top: 10px; padding: 10px 12px; border-radius: 11px;
+      font-size: 12.8px; line-height: 1.55;
+    }
+    .callout-amber { background: var(--amber-soft); border: 1px solid var(--amber-border); color: #92400E; }
+    .callout-blue { background: var(--blue-soft); border: 1px solid var(--blue-border); color: #1E3A8A; }
+    .callout-green { background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; }
+    .callout-rose { background: var(--rose-soft); border: 1px solid var(--rose-border); color: #9D174D; }
+    table {
+      width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12.8px;
+    }
+    th, td {
+      border: 1px solid var(--border); padding: 8px 9px; text-align: left; vertical-align: top;
+    }
+    th { background: #F8FAFC; font-weight: 800; color: #1E293B; white-space: nowrap; }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 800;
+      padding: 1px 7px; border-radius: 999px; white-space: nowrap;
+      background: var(--accent-soft); color: var(--accent-dark); border: 1px solid var(--accent-border);
+    }
+    .badge-blue { background: var(--blue-soft); color: #1D4ED8; border-color: var(--blue-border); }
+    .badge-amber { background: var(--amber-soft); color: #B45309; border-color: var(--amber-border); }
+    .footer {
+      text-align: center; margin-top: 18px; font-size: 12px; color: var(--muted);
+    }
+    .footer a { color: var(--accent-dark); font-weight: 700; text-decoration: none; }
+    @media (max-width: 480px) {
+      table { font-size: 11.8px; }
+      th, td { padding: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a class="back-link" href="./index.html">← 回 Prompt 產生器</a>
+      <span class="ver-pill">📖 程式操作手冊 v7</span>
+    </div>
+
+    <header class="hero">
+      <h1>數學圖解動畫 Prompt 產生器 — 操作手冊</h1>
+      <p>3 分鐘上手：本機裁切單題圖、挑選小一～高三卡點、用 Canvas 預覽動畫或純對話圖解解題。</p>
+      <nav class="toc" aria-label="目錄">
+        <a href="#s1">① 裁切單題圖片</a>
+        <a href="#s2">② 選學段與卡點</a>
+        <a href="#s3">③ 模式與呈現方式</a>
+        <a href="#s4">④ 貼給 Gemini 使用</a>
+        <a href="#s5">⑤ 救援指令怎麼用</a>
+        <a href="#s6">⑥ 常見問題 Q&amp;A</a>
+      </nav>
+    </header>
+
+    <section class="card" id="s1">
+      <h2><span class="step-num">1</span> 裁切單題圖片（可選，全程本機處理）</h2>
+      <p style="margin:0;font-size:13.6px;color:#475569;">若您拍了整頁考卷或講義，建議先用步驟 1 框出<strong>單一題目</strong>，可大幅提升 Gemini 讀題準確度：</p>
+      <ul>
+        <li><strong>匯入方式</strong>：點「選相簿／檔案」或「直接拍照」；電腦版也支援直接拖曳圖片或按 <code>Ctrl+V</code>／<code>Cmd+V</code> 貼上截圖。</li>
+        <li><strong>調整範圍</strong>：拖曳框內移動位置、拖曳四角／四邊縮放，或在框外直接重畫新框。</li>
+        <li><strong>旋轉與增亮</strong>：支援左右轉 90°、<strong>±15° 微調拉正</strong>，以及「原色保留／清晰增亮／灰階去陰影」濾鏡。</li>
+        <li><strong>輸出方式</strong>：點「下載裁切圖 (PNG)」或「複製圖片」。iPhone 或內嵌視窗若未自動下載，請<strong>長按預覽圖 → 儲存影像</strong>。</li>
+      </ul>
+      <div class="callout callout-amber">
+        <strong>防切字提醒：</strong>裁切時請特別檢查<strong>左側題號與每行首字</strong>有沒有被切到；建議保持勾選「四周自動留白邊」，避免負號、小數點與幾何頂點代號貼邊遺失。
+      </div>
+    </section>
+
+    <section class="card" id="s2">
+      <h2><span class="step-num">2</span> 選擇學段、年級與卡住的地方</h2>
+      <ol>
+        <li><strong>選擇學段</strong>：點選「國小低年級（小一～小二）」、「國小中高年級（小三～小六）」、「國中階段（國一～國三）」或「高中階段（高一～高三）」。</li>
+        <li><strong>展開高中專屬設定</strong>：選擇「高中階段」後，會出現 108 課綱分流（不分流／數 A／數 B／選修數甲）、練習目標（段考／學測／分科／多選除錯），以及定義域、(A)～(E) 排查與近似值提醒開關。</li>
+        <li><strong>挑選卡關問題（最多 3 題）</strong>：可用關鍵字搜尋、切換分類，或按「🎲 推薦 2 題」。不選任何題目也可以直接產生通用版 Prompt。</li>
+      </ol>
+      <div class="callout callout-blue">
+        <strong>小技巧：</strong>每題藍圖已內建「參數化 SVG 繪圖積木、動態轉場、雙表徵同步、必考迷思陷阱」，複選 1～2 題最能讓動畫聚焦不混亂。
+      </div>
+    </section>
+
+    <section class="card" id="s3">
+      <h2><span class="step-num">3</span> 選擇輸出模式與「呈現方式」</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>輸出模式</th>
+            <th>適合情境</th>
+            <th>產出效果</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>劇場播放</strong> <span class="badge badge-blue">預設</span></td>
+            <td>學生自學看懂觀念</td>
+            <td>四幕式方格紙播放器：藍標題列＋淡黃題區＋三色圖例＋五鍵播放列，提問幕先顯示 <code>= ?</code> 不暴雷。</td>
+          </tr>
+          <tr>
+            <td><strong>互動闖關</strong></td>
+            <td>想邊答題邊看動畫</td>
+            <td>3～4 關互動問答，答錯亮起虛線框提示，答對才推進並解鎖雙解法回顧。</td>
+          </tr>
+          <tr>
+            <td><strong>純對話</strong></td>
+            <td>不想開網頁／找不到 Canvas</td>
+            <td>直接在聊天室用等寬 ASCII／Unicode 比例圖解＋「🎬 畫面變化」一題一答。</td>
+          </tr>
+          <tr>
+            <td><strong>語音導引</strong></td>
+            <td>使用 Gemini Live 開麥克風</td>
+            <td>限制每次 2～3 句短口語，引導學生自己在草稿紙畫圖思考。</td>
+          </tr>
+          <tr>
+            <td><strong>師長審題</strong></td>
+            <td>老師或家長先審題</td>
+            <td>分為第 1 回合（核對數字＋驗算＋分鏡）與第 2 回合（確認後再生成動畫）。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout-green">
+        <strong>呈現方式（v7 關鍵設計）：</strong><br>
+        • <strong>🖥️ Canvas 預覽（推薦預設）</strong>：要求 Gemini 直接用 Canvas 互動畫布呈現，<strong>不在對話框貼出整段 HTML 原始碼</strong>；若當前介面沒有 Canvas，會<strong>自動降級為純對話圖解分鏡</strong>。<br>
+        • <strong>💾 輸出 HTML 原始碼</strong>：僅在老師／家長需要按「↓」下載 <code>.html</code> 檔案、雙擊用瀏覽器開啟，或嵌入 Google Sites／GitHub Pages 時手動切換。
+      </div>
+    </section>
+
+    <section class="card" id="s4">
+      <h2><span class="step-num">4</span> 複製 Prompt 送給 Gemini 執行</h2>
+      <ol>
+        <li>視需要填寫「要問圖片中的哪一題？」（整頁考卷建議填寫）與「補充你的想法或目前算式」。</li>
+        <li>點擊「<strong>一鍵複製 Prompt</strong>」（底部固定列也可隨時複製）。</li>
+        <li>打開 <strong>Gemini</strong>：若希望看到互動四幕劇場，請先在輸入框「<strong>＋</strong>」或工具選單開啟 <strong>Canvas</strong>。</li>
+        <li>上傳剛才裁切好的單題圖片，貼上 Prompt 送出。</li>
+      </ol>
+      <div class="callout callout-rose">
+        <strong>不想貼上後看到一堆黑底程式碼？</strong>請確認步驟 4 的呈現方式選在「<strong>Canvas 預覽（推薦）</strong>」；若您的帳號或裝置沒有 Canvas，請直接改用「<strong>純對話</strong>」模式，體驗最順暢。
+      </div>
+    </section>
+
+    <section class="card" id="s5">
+      <h2><span class="step-num">5</span> 遇到狀況：使用「步驟 6 一鍵救援包」</h2>
+      <p style="margin:0;font-size:13.6px;color:#475569;">不必重開對話或重傳圖片，只要在同一個對話直接貼上對應按鈕複製的指令即可：</p>
+      <ul>
+        <li><strong>🖥️ 又吐出整段程式碼 → 改預覽或純對話</strong>：禁止貼原始碼，立即改開 Canvas 或自動改用 ASCII 圖解分鏡。</li>
+        <li><strong>⚡ AI 又停下來問確認 → 立刻直接執行</strong>：略過長篇規劃文字，命令 AI 自檢無誤後直接呈現第 1 步。</li>
+        <li><strong>🎓 高中多選 (A)～(E) 逐項檢查＋定義域</strong>：排查分母≠0、真數&gt;0、底數條件與反例。</li>
+        <li><strong>🎭 劇場標籤壓線／同幕暴雷修復</strong>：拉開標籤安全間距 &ge;12px，把提問幕的答案改回 <code>= ?</code>。</li>
+        <li><strong>🛠️ 畫面空白／按鈕沒反應</strong>：自動檢查引號括號、DOM ID 對應與 SVG <code>createElementNS</code>。</li>
+        <li><strong>📐 圖形裁切／文字重疊跑版</strong>：加大 <code>viewBox</code> 留白並維持單行按鈕橫排。</li>
+        <li><strong>✨ 動畫太陽春 → 升級 Pro 質感</strong>：補上雙表徵同步、描線動畫、重播鍵與互動滑桿。</li>
+        <li><strong>🔍 懷疑算錯或看錯題目數字</strong>：重讀原圖並用兩種獨立解法交叉驗算修正。</li>
+        <li><strong>✂️ 原始碼輸出到一半斷掉了</strong>：僅限「輸出 HTML 原始碼」模式，直接從斷行往後接續。</li>
+      </ul>
+    </section>
+
+    <section class="card" id="s6">
+      <h2><span class="step-num">6</span> 常見問題 Q&amp;A</h2>
+      <ul>
+        <li><strong>Q：上傳的考卷照片會被送到外部伺服器嗎？</strong><br>A：不會。裁切、旋轉、濾鏡與 PNG 下載全程都在您的瀏覽器本機端完成。</li>
+        <li><strong>Q：為什麼我重開網頁後，年級和偏好設定還在？</strong><br>A：本工具會自動把偏好存在瀏覽器 <code>localStorage</code>（鍵名 <code>math_prompt_v7_prefs</code>），方便下次直接使用。</li>
+        <li><strong>Q：想把 Prompt 產生器嵌入 Google Sites 怎麼辦？</strong><br>A：直接使用 GitHub Pages 網址嵌入 iframe，或把 <code>index.html</code> 單檔內容貼入「內嵌程式碼」即可（無外部相依套件）。</li>
+        <li><strong>Q：如果 Gemini 還是吐出黑色 HTML 程式碼區塊怎麼辦？</strong><br>A：除了可點步驟 6 第 1 顆救援鍵叫它改開 Canvas 或純對話，您也可以直接點程式碼區塊右上角的「<strong>↓ 下載</strong>」，再雙擊該 <code>.html</code> 檔用瀏覽器開啟操作。</li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      <a href="./index.html">← 回到產生器</a> · <a href="./theater_coin_demo.html">劇場播放四幕動畫範例</a> · <a href="./pineapple_cake_math.html">鳳梨酥教學範例</a>
+    </footer>
+  </div>
+</body>
+</html>
